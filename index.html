@@ -22,11 +22,31 @@ header button{width:clamp(42px,6.6vh,60px);aspect-ratio:1;border-radius:50%;disp
 svg{width:25px;height:25px;fill:currentColor}
 #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
 #intro{text-align:center}
-.sign{position:absolute;top:3.6%;left:50%;transform:translateX(-50%);width:min(59vw,69vh);padding:.65em .3em .78em;font-size:min(3.2vw,3.7vh);border-radius:.58em;background:radial-gradient(ellipse at 50% 70%,#1f76d1,#0a2856 75%);border:.11em solid #87c6ff;box-shadow:0 0 0 .11em #184481,0 .22em 0 .14em #0b2447,0 .5em .9em #04142999,inset 0 0 0 .11em #134a88,inset 0 0 0 .15em #70b3ef,inset 0 0 1em #081c3b;letter-spacing:.131em;text-shadow:0 .09em #0c2e5d,0 0 .6em #80c6ff66;color:#e0f0ff}
-.sign:before,.sign:after{content:'';position:absolute;left:6%;right:6%;height:.34em;top:.23em;background:radial-gradient(circle,#fffbd7 17%,#fff5b4 26%,#ffa629bb 37%,transparent 56%) center/.77em .34em repeat-x;filter:drop-shadow(0 0 4px orange)}
-.sign:after{top:auto;bottom:.23em}
-.sign div{font-weight:1000;font-family:"Arial Black","Avenir Next",Arial,sans-serif;line-height:1.04;font-size:1.52em;white-space:nowrap;letter-spacing:-.05em;color:#f6fbff;text-shadow:0 .045em #79b9f4,0 .092em #2466ac,0 .16em .18em #041c3d}
-.sign span{font-size:.66em;display:block;letter-spacing:0;margin-top:.62em;text-wrap:balance}
+.sign{
+ --marquee-bulbs:radial-gradient(circle,#fffbd7 16%,#fff5b4 26%,#ffa629bb 37%,transparent 55%);
+ position:absolute;top:8%;left:50%;transform:translateX(-50%);width:min(64vw,76vh);padding:.82em .35em .86em;
+ font-size:min(3.2vw,3.7vh);border:.12em solid #ffc874;border-radius:.64em;
+ background:radial-gradient(ellipse at 50% 70%,#1f76d1 0%,#0a2856 81%);
+ box-shadow:0 0 0 .11em #84412a,0 .2em 0 .13em #47271e,0 .5em .9em #04142999,inset 0 0 0 .1em #17396c,inset 0 0 0 .15em #ffc874,inset 0 0 1em #081c3b;
+ color:#e0f0ff;text-shadow:0 .09em #0c2e5d,0 0 .6em #80c6ff66
+}
+.sign::before,.sign::after,.sign-brand::before{
+ content:'';position:absolute;left:5%;right:5%;height:.34em;top:.23em;pointer-events:none;
+ background:var(--marquee-bulbs) center/.72em .34em repeat-x;filter:drop-shadow(0 0 .17em #ffb34e)
+}
+.sign::before{mask-image:linear-gradient(to right,#000 0 29%,transparent 29% 71%,#000 71%)}
+.sign::after{top:auto;bottom:.22em}
+.sign-brand{
+ position:absolute;left:50%;bottom:calc(100% - .28em);transform:translateX(-50%);
+ width:42%;height:1.9em;display:grid;place-items:center;padding-top:.29em;
+ border:.12em solid #ffc874;border-bottom:0;border-radius:.65em .65em 0 0;
+ background:linear-gradient(#091e48,#0a2856);
+ box-shadow:0 -.05em 0 .1em #84412a,inset .07em .07em #a46740,inset -.07em 0 #a46740
+}
+.sign-brand::before{left:10%;right:10%;top:.12em;height:.29em}
+.sign-brand img{display:block;width:74%;height:auto;padding:.1em .22em;background:#f7fbff;border-radius:.2em}
+.sign-title{font-weight:1000;font-family:"Arial Black","Avenir Next",Arial,sans-serif;line-height:1.04;font-size:1.52em;white-space:nowrap;letter-spacing:-.05em;color:#f6fbff;text-shadow:0 .045em #79b9f4,0 .092em #2466ac,0 .16em .18em #041c3d}
+.sign-caption{font-size:.66em;display:block;margin-top:.62em;text-wrap:balance}
 #bottom,footer{position:absolute;bottom:2.6%;width:100%;display:flex;align-items:center;justify-content:center;gap:16px}
 #bottom{flex-direction:column;gap:1.35vh}
 .primary{padding:0 1.65em;height:clamp(49px,8.2vh,82px);border-radius:99px;background:linear-gradient(#ffe786,#ffb629);color:#4d210f;box-shadow:inset 0 3px 1px #fff3b7,0 5px #ca5d18,0 10px 24px #29031277;font-size:clamp(19px,3.1vh,34px);font-weight:900;letter-spacing:-.035em}
@@ -39,7 +59,8 @@ small{font-size:inherit;color:#ffda80}
 #score-penalty{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;opacity:0;color:#ffcfcb;background:#611f35;border-radius:20px;padding:4px 8px;letter-spacing:0}
 #score-penalty.show{animation:score-penalty .9s ease-out}
 @keyframes score-penalty{0%,55%{opacity:1}to{opacity:0;transform:translate(-50%,7px)}}
-body:is([data-mode=play],[data-mode=paused]) .logo{display:none}
+body:is([data-mode=intro],[data-mode=play],[data-mode=paused]) header .logo{display:none}
+body[data-mode=intro] #sound{margin-left:auto}
 body[data-mode=intro] footer{display:none}
 @media(max-width:370px){header .stats{gap:4px;padding-inline:5px}header .stats b{font-size:14px}header .clock{font-size:9px}}
 #bottom{bottom:3.3%;gap:2.1vh}
@@ -89,8 +110,8 @@ body:is([data-mode=end],[data-mode=paused]) footer{bottom:10%}
 a{color:#ffcc66}
 @media(max-aspect-ratio:6/5){
  body[data-mode=play] .logo,body[data-mode=paused] .logo,i,small,#toast{display:none}
- .sign{top:10%;width:min(88vw,60vh);font-size:min(4.85vw,3.25vh)}
- .sign div{font-size:1.37em}
+ .sign{top:8.5%;width:min(88vw,60vh);font-size:min(4.85vw,3.25vh)}
+ .sign-title{font-size:1.37em}
  header{top:1.7%}
  .stats,.clock{padding:7px 10px;gap:3vw;letter-spacing:0}
  .clock{position:static;transform:none;margin-right:auto}
@@ -140,7 +161,7 @@ a{color:#ffcc66}
 <div class="clock" hidden>ДО СЕАНСА<b>05:00</b></div>
 <button id="sound" aria-label="Звук" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z"/><g stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path class="on" d="M15 9Q18 12 15 15 M18 6Q24 12 18 18"/><path class="off" d="M16 10L21 15M21 10L16 15"/></g></svg></button>
 <button id="pause" aria-label="Пауза" hidden><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></header>
-<div id="intro"><div class="sign"><div>НОВОГОДНЯЯ СМЕНА</div><span>5 минут до сеанса — и все зрители бегут в бар!</span></div>
+<div id="intro"><div class="sign"><div class="sign-brand"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4gPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDAiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxNDAgMTgiIGZpbGw9Im5vbmUiPiA8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTEzLjA5MzUgMC40NDg2MDhIOC45NTE4MkwzLjM2MzEzIDcuODY0NDNWMC40NDg2MDhIMFYxNy4wNDY3SDMuMzYzMTNWMTEuOTQ0Nkw0LjU5MzcxIDEwLjQwMjFMOS4zNzY1MSAxNy4wNDY3SDEzLjUyMDJMNi44MjAyOSA4LjIzNzc4TDEzLjA5MzUgMC40NDg2MDhaIiBmaWxsPSIjMUY3NkQxIj48L3BhdGg+IDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMTkuOTk3NCAxMS4xNzQ0VjAuNDQ4NjA4SDE2LjU3MzJWMTcuMDQ2N0gxOS44NzU5TDI3LjU0MzYgNS45MjQwN1YxNy4wNDY3SDMwLjk2NTdWMC40NDg2MDhIMjcuNDQ1OEwxOS45OTc0IDExLjE3NDRaIiBmaWxsPSIjMUY3NkQxIj48L3BhdGg+IDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNNDUuODUyOCA2Ljk2OTQ1SDM4LjI5N1YwLjQ0ODYwOEgzNC44OTFWMTcuMDQ2N0gzOC4yOTdWMTAuMDc4OUg0NS44NTI4VjE3LjA0NjdINDkuMjgzNVYwLjQ0ODYwOEg0NS44NTI4VjYuOTY5NDVaIiBmaWxsPSIjMUY3NkQxIj48L3BhdGg+IDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNNjAuNjEyNCAxMy45MzMzQzU3LjY4NzIgMTMuOTMzMyA1NS44MDg5IDExLjU4NTUgNTUuODA4OSA4LjUyMTc4QzU1LjgwODkgNS40MzU4NSA1Ny42ODcyIDMuMTExMzQgNjAuNjEyNCAzLjExMTM0QzYzLjUzNTUgMy4xMTEzNCA2NS40MzkzIDUuNDM1ODUgNjUuNDM5MyA4LjUyMTc4QzY1LjQzOTMgMTEuNTg1NSA2My41MzU1IDEzLjkzMzMgNjAuNjEyNCAxMy45MzMzWk02MC42MTI0IDBDNTUuODMzMiAwIDUyLjMzNjQgMy41NTgyNCA1Mi4zMzY0IDguNTIxNzhDNTIuMzM2NCAxMy40ODg1IDU1LjgzMzIgMTcuMDQ2NyA2MC42MTI0IDE3LjA0NjdDNjUuNDEzOSAxNy4wNDY3IDY4LjkwOTcgMTMuNDg4NSA2OC45MDk3IDguNTIxNzhDNjguOTA5NyAzLjU1ODI0IDY1LjQxMzkgMCA2MC42MTI0IDBaIiBmaWxsPSIjMUY3NkQxIj48L3BhdGg+IDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNNzIuODM0OSAxNy4wNDY3SDc0Ljg1MjlWMi4yODk3Nkg4NC4zMzYxVjE3LjA0NjdIODYuMzU1MVYwLjQ0ODYwOEg3Mi44MzQ5VjE3LjA0NjdaIiBmaWxsPSIjMUY3NkQxIj48L3BhdGg+IDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNOTMuNTAyOSA4Ljg1NzM3QzkyLjgzNTIgMTQuNTMzOSA5MS43NTkzIDE1LjYzOCA4OS44NDQyIDE1LjYzOFYxNy40OTUzQzkyLjY4ODIgMTcuNDk1MyA5NC42MDAyIDE2LjM2NTQgOTUuNDYzOCA5LjAwODAyTDk2LjI1MTkgMi4zMDU5OEgxMDIuMjUyVjE3LjE5MjlIMTA0LjIzN1YwLjQ0ODYwOEg5NC40ODI4TDkzLjUwMjkgOC44NTczN1oiIGZpbGw9IiMxRjc2RDEiPjwvcGF0aD4gPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMTEuNTM3IDExLjUyMjlMMTE0LjkyMyAyLjU4ODU4TDExOC4yODUgMTEuNTIyOUgxMTEuNTM3Wk0xMTYuMTM3IDAuNDQ4NjA4SDExMy42ODJMMTA3LjI5IDE3LjA0NjdIMTA5LjU1NkwxMTAuOTYzIDEzLjM2NjNIMTE4Ljg4TDEyMC4yODcgMTcuMDQ2N0gxMjIuNTU1TDExNi4xMzcgMC40NDg2MDhaIiBmaWxsPSIjMUY3NkQxIj48L3BhdGg+IDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMTM3LjU0MyA3LjU5MTM1SDEyOC4wNlYwLjQ0ODYwOEgxMjYuMDQ0VjE3LjA0NjdIMTI4LjA2VjkuNDMxNDRIMTM3LjU0M1YxNy4wNDY3SDEzOS41NjRWMC40NDg2MDhIMTM3LjU0M1Y3LjU5MTM1WiIgZmlsbD0iIzFGNzZEMSI+PC9wYXRoPiA8L3N2Zz4K" alt="Киноплан" width="140" height="18"></div><div class="sign-title">НОВОГОДНЯЯ СМЕНА</div><span class="sign-caption">5 минут до сеанса — и все зрители бегут в бар!</span></div>
 <div id="bottom"><div id="intro-actions"><button class="primary" id="start">Начать смену</button>
 <a class="primary" id="intro-top" href="https://popmotor.no-humans.ru/leaderboard">Топ игроков</a></div>
 <p id="help">Выберите товар внизу, чтобы отдать зрителю. За скорость и серии — больше очков. <small>Клавиши 1–4</small></p></div></div>
