@@ -243,11 +243,11 @@ function buildRoom(){
 
  }
  const bar=group(room,0,0,zAt(.811,1))
- block(bar,'#112f54',0,.43,0,40,.98,1.58)
+ block(bar,'#421120',0,.43,0,40,.98,1.58)
  block(bar,'#ffffff',0,.97,0,40,.15,1.65,'wood')
  for(let z of [-.64,.64])block(bar,'#b67349',0,1.047,z,40,.006,.02,'metal')
  for(let z of [-.78,.78])block(bar,gold,0,.999,z,40,.1,.095,'metal')
- for(let i=-80;i<=80;i++)block(bar,'#2866a1',i*.19,.39,.79,.07,.96,.04)
+ for(let i=-80;i<=80;i++)block(bar,'#8e4141',i*.19,.39,.79,.07,.96,.04)
  block(bar,bulb,0,.86,.801,40,.04,.05,'lit')
  snacks.position.copy(bar.position)
  counterReceiver.position.z=bar.position.z

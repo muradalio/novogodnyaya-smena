@@ -29,10 +29,10 @@ function surfaces(){
  grain(c,22)
  const knit=repeatMap(el,3,1.7)
  const wood=canvas(1024,256),w=wood.getContext('2d'),rand=randomSource(490)
- w.fillStyle='#234777';w.fillRect(0,0,1024,256)
+ w.fillStyle='#672d23';w.fillRect(0,0,1024,256)
  for(let j=0;j<800;j++){
  const y=rand()*256
- w.strokeStyle=j%3?'rgba(135,184,239,.12)':'rgba(9,25,55,.24)'
+ w.strokeStyle=j%3?'rgba(234,139,65,.09)':'rgba(31,9,24,.24)'
  w.lineWidth=.2+rand()*2.2;w.beginPath()
  for(let x=0;x<=1024;x+=4)w.lineTo(x,y+4*sin(y*.13+2*pi*x/1024)+1.2*sin(12*pi*x/1024+y*.31))
  w.stroke()
