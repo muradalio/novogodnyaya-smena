@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новогодняя смена · Сравнение версий</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101322;color:#fff4db;min-height:100dvh;display:grid;place-items:center;font:700 clamp(13px,1.8vw,20px) system-ui,sans-serif}
+main{width:min(96vw,1366px,148vh);padding:16px 0}
+nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+a{color:inherit;text-decoration:none;padding:.6em 1em;border-radius:20px;background:#282c44}
+a:last-child{background:#ffcf61;color:#502513}
+figure{margin:0;position:relative;overflow:hidden;border-radius:16px;--x:50%;box-shadow:0 12px 40px #060612}
+img{display:block;width:100%}
+img+img{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+figure:after{content:'';position:absolute;top:0;bottom:0;left:var(--x);width:3px;transform:translateX(-50%);background:#fff7cc;pointer-events:none}
+span{position:absolute;z-index:1;left:var(--x);top:50%;transform:translate(-50%,-50%);font-size:23px;border:2px solid #fff9d6;background:#171630;border-radius:50%;display:grid;place-items:center;width:40px;height:40px;pointer-events:none}
+figure:focus-within span{border-color:orange}
+p{text-align:center;font-size:.86em;font-weight:400;color:#ddd9ee}
+</style>
+<main><nav><a href="previous.jpg">Кадр прежней версии</a><a href="index.html">Новогодняя смена</a></nav>
+<figure>
+<img src="viewers.jpg" alt="Новогодняя смена">
+<img src="previous.jpg" alt="Предыдущая версия 3D">
+<span aria-hidden="true">↔</span>
+<input type="range" min="0" max="100" value="50" aria-label="Доля предыдущей версии" oninput="this.parentNode.style.setProperty('--x',this.value+'%')">
+</figure>
+<p>Передвиньте разделитель. Слева прежняя 3D-версия, справа «Новогодняя смена».</p></main></html>

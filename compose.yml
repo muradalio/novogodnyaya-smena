@@ -1,0 +1,30 @@
+name: popmotor
+services:
+  popmotor:
+    image: node:24-bookworm-slim
+    user: "1000:1000"
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      RESULTS_FILE: /data/results.jsonl
+    volumes:
+      - ./app:/app:ro
+      - ./data:/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 128m
+    cpus: 0.5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+    networks: [proxy]
+networks:
+  proxy:
+    name: proxy-popmotor

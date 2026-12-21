@@ -1,0 +1,206 @@
+const keys=$('#keys')
+let mode='intro',t=0,origin,next,score,combo,count,best,totals,record=0
+let guests=[{lane:1,type:0,id:0},{lane:2,type:1,id:1}]
+let given,lastHit=-1,joke,until=0,mistakes=0
+const wrongProductPenalty=100
+try{record=Number(localStorage.kinobarCinemaBest)||0}catch{}
+const pick=list=>list[Math.floor(Math.random()*list.length)]
+const active=()=>guests.filter(a=>a.done===undefined)
+const recent=[]
+function nextViewer(){
+ // Leave people who are still walking out in the exclusion list.
+ const available=cast.map((_,id)=>id).filter(id=>!guests.some(g=>g.id===id))
+ const fresh=available.filter(id=>!recent.includes(id))
+ const id=pick(fresh.length?fresh:available)
+ recent.push(id)
+ if(recent.length>6)recent.shift()
+ return id
+}
+const arrivalsEnd=58
+const firstInterval=1.8
+const finalInterval=.7
+
+function arrivalInterval(time){
+ const progress=Math.min(1,time/arrivalsEnd)
+ return firstInterval+(finalInterval-firstInterval)*progress
+}
+
+function spawn(exclude){
+ const lane=pick([0,1,2,3].filter(i=>!active().some(a=>a.lane===i)))
+ if(lane===undefined)return
+ guests.push({lane,type:pick([0,1,2,3].filter(i=>i!==exclude)),id:nextViewer(),born:t,
+ speed:t<15?7:t<35?5.5:t<50?4.5:3.5})
+}
+let audio,on=true,note=0,beat=0
+function resumeAudio(){
+ if(!on)return Promise.resolve(false)
+ try {
+  if(!audio||audio.state==='closed'){
+   const Context=window.AudioContext||window.webkitAudioContext
+   if(!Context)return Promise.resolve(false)
+   // Use media playback routing on browsers that provide an audio session.
+   try {
+    if(navigator.audioSession)navigator.audioSession.type='playback'
+   } catch {}
+   audio=new Context()
+  }
+  if(audio.state==='running')return Promise.resolve(true)
+  return audio.resume().then(()=>audio?.state==='running',()=>false)
+ } catch {
+  return Promise.resolve(false)
+ }
+}
+function pauseAudio(){
+ if(audio&&audio.state!=='closed')audio.suspend().catch(()=>{})
+}
+function tone(freq,duration,delay=0,vol=.045,wave='square'){
+ if(!on||audio?.state!=='running')return
+ const osc=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime+delay
+ osc.type=wave;osc.frequency.value=freq
+ gain.gain.setValueAtTime(vol,start);gain.gain.exponentialRampToValueAtTime(.0001,start+duration)
+ osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+duration)
+}
+$('#sound').onclick=()=>{
+ on=!on
+ $('#sound').setAttribute('aria-pressed',String(on))
+ if(!on)pauseAudio()
+ else if(mode!=='paused')resumeAudio().then(ready=>{if(ready)tone(784,.18)})
+}
+function music(){
+ if(!on||audio?.state!=='running'||t<beat)return
+ const melody=[523,659,784,0,880,784,659,0,587,698,880,784,659,0,392,0,440,523,659,880,784,659,587,0,494,587,698,587,523,0,392,0]
+ if(melody[note])tone(melody[note],.22,0,.016)
+ if(note%4===0)tone([131,165,147,196,110,165,196,131][note/4],.42,0,.05,'triangle')
+ note=(note+1)%melody.length;beat=t+(t>=50?.16:.23)
+}
+function multiplier(n){
+ return n>=20?3:n>=10?2:n>=5?1.5:1
+}
+function stats(){
+ $('#factor').textContent='×'+String(multiplier(combo)).replace('.',',')
+ document.querySelectorAll('.stats b').forEach((el,i)=>{el.textContent=[score,combo,count][i]})
+}
+function show(state){
+ mode=state
+ const play=mode==='play',end=mode==='end'
+ document.body.dataset.mode=state
+ $('#intro').hidden=true
+ keys.hidden=!play
+ $('#pause').hidden=!play
+ $('.stats').hidden=end
+ $('#overlay').hidden=play
+ $('#again').hidden=play
+ $('#again').textContent=end?'Ещё смену':'Продолжить'
+ $('#save').hidden=!end
+ $('#share').hidden=true
+ $('h1').textContent=end?'Сеанс начался!':'Пауза'
+ $('#result').innerHTML=end?'':'<p>Выберите товар внизу, чтобы отдать зрителю.<br>Первым заказ получит тот, кто ближе к стойке.</p><br>До 300 за скорость · 80 на последней трети пути · 30 при ожидании<br>−100 за ошибку<br>5 подряд — ×1,5 · 10 — ×2 · 20 — ×3'
+ syncUI()
+}
+function start(){
+ resumeAudio()
+ t=score=combo=count=best=note=beat=until=mistakes=0
+ $('#score-penalty').classList.remove('show')
+ lastHit=-1;next=arrivalInterval(0);totals=[0,0,0,0];guests=[]
+ spawn();spawn(guests[0].type)
+ stats();show('play')
+ draw()
+ origin=performance.now()
+}
+let rank
+function finish(){
+ t=60
+ rank=postcardRank(count)
+ record=Math.max(record,score)
+ try{localStorage.kinobarCinemaBest=record}catch{}
+ show('end')
+ const popular=count?'Хит смены — '+names[totals.indexOf(Math.max(...totals))]:'Весь зал пришёл со своим'
+ $('#result').innerHTML='<h2>'+rank+'</h2><b>'+score+' очков</b>Зрителей обслужено — '+count+'<br>'+popular+'<br>Лучшая серия — '+best+'<br>Личный рекорд — '+record
+ prepareSharing()
+ tone(988,.6,0,.18,'sine');tone(1319,.85,.14,.15,'sine')
+}
+function say(text){joke=text;until=t+3}
+function expire(){
+ for(const a of active())if(t>=a.born+a.speed+2){
+ a.done=a.born+a.speed+2;combo=0;stats()
+ }
+ guests=guests.filter(a=>a.done===undefined||t-a.done<.7)
+}
+function update(){
+ const now=(performance.now()-origin)/1000
+ if(t<50&&now>=50){joke='Спокойно, там ещё трейлеры!';until=53}
+ while(next<arrivalsEnd&&next<=now){
+ t=next;expire();spawn()
+ next+=arrivalInterval(t)
+ }
+ t=Math.min(now,60)
+ if(t>=60){finish();return}
+ expire();music()
+}
+function toggle(){
+ if(mode==='play'){
+ update()
+ if(mode!=='play')return
+ pauseAudio()
+ show('paused')
+ }else if(mode==='paused'){
+ origin=performance.now()-1000*t
+ resumeAudio()
+ show('play')
+ }
+}
+function reaction(seconds, walkTime){
+ if(seconds>=walkTime)return [30,'Успели!']
+ if(seconds>=walkTime*2/3)return [80,'Успели!']
+ const ms=Math.round(seconds*1e6)/1000
+ if(ms<1000)return [300,'Идеально!']
+ if(ms<2000)return [200,'Отлично!']
+ if(ms<=3000)return [150,'Хорошо!']
+ return [100,'Успели!']
+}
+function serve(i){
+ if(mode!=='play')return
+ if(on&&audio?.state!=='running')resumeAudio()
+ update()
+ if(mode!=='play'||!active().length)return
+ const progress=a=>Math.min(1,(t-a.born)/a.speed)
+ const a=active().filter(a=>a.type===i).sort((a,b)=>progress(b)-progress(a)||a.lane-b.lane)[0]
+ const btn=buttons[i]
+ btn.className='';void btn.offsetWidth
+ btn.className=a?'down':'bad'
+ clearTimeout(btn.timer);btn.timer=setTimeout(()=>btn.className='',a?105:210)
+ if(!a){
+  combo=0
+  mistakes++
+  score-=wrongProductPenalty
+  const badge=$('#score-penalty')
+  badge.classList.remove('show')
+  void badge.offsetWidth
+  badge.classList.add('show')
+  tone(175,.24,0,.09,'triangle')
+ }
+ else{
+ count++;combo++;totals[i]++;best=Math.max(best,combo)
+ a.done=lastHit=t;a.ok=true;given=i
+ const [base,rating]=reaction(t-a.born,a.speed)
+ a.rating=rating
+ a.points=base*multiplier(combo)
+ score+=a.points
+ tone(1047,.1);tone(1568,.17,.055)
+ if(multiplier(combo)>multiplier(combo-1)){tone(1760,.15,.11);tone(2093,.28,.18)}
+ if(i===0&&totals[i]===5)say('Сладкий и солёный в одном ведре. Как просили!')
+ else if(count===10)say('Последний ряд? Конечно, весь свободен!')
+ }
+ stats();syncUI()
+}
+$('#pause').onclick=toggle
+$('#start').onclick=start
+$('#again').onclick=()=>mode==='paused'?toggle():start()
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.repeat){if(['Enter',' '].includes(e.key))e.preventDefault();return}
+ if(e.key==='Escape')toggle()
+ const m=/^(?:Digit|Numpad)([1-4])$/.exec(e.code)
+ if(m&&mode==='play'){e.preventDefault();serve(+m[1]-1)}
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')toggle()})

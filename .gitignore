@@ -1,0 +1,10 @@
+/data/
+/app/
+
+# Local handoff and deployment notes
+/AGENTS.md
+/DEPLOYMENT.local.md
+/.env
+/.env.*
+.DS_Store
+*.jsonl
