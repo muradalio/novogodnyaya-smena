@@ -125,6 +125,7 @@ function bow(g,x,y,z,size,color){
 function pineTree(g,x,z,size){
  const p=group(g,x,0,z),rand=randomSource(x>0?82:212)
  p.scale.setScalar(size)
+ const facingCamera=Math.atan2(camera.position.x-x,camera.position.z-z)
  shadow(p,0,0,4.7,3.8)
  cyl(p,'#49362e',0,.47,0,.165,.94)
  for(let j=0;j<10;j++){
@@ -136,7 +137,7 @@ function pineTree(g,x,z,size){
  branch(p,sin(a)*b,y+.36+rand()*.12,cos(a)*b,a,.37+rand()*.26,.78*r+.146)
  }
  if(j%2===0)for(let i=0;i<13;i++){
- const a=i/12*pi-pi/2+j*.24,dy=.23+.144*cos(a*4+j*.44),q=r+.086-dy*.21
+ const a=facingCamera+(i/12-.5)*pi+.16*sin(j*1.14),dy=.23+.144*cos(a*4+j*.44),q=r+.086-dy*.21
  const X=q*sin(a),Z=q*cos(a),Y=y+dy
  if(i%3===1){
  const b=.095+rand()*.057
@@ -146,6 +147,16 @@ function pineTree(g,x,z,size){
  ball(p,bulb,X,Y,Z,.043,.043,.043,'lit')
  glow(p,X,Y,Z+.066,.64)
  }
+ }
+ if(j===3||j===5||j===7){
+ const a=facingCamera-.89+.22*sin(j),q=r+.115
+ const X=q*sin(a),Z=q*cos(a),Y=y+.21
+ const color=j===5?gold:'#e80a24'
+ ball(p,color,X,Y,Z,.109,.109,.109,'metal')
+ cyl(p,gold,X,Y+.114,Z,.034,.043,1,'metal')
+ const lx=X+.122,ly=Y+.11,lz=Z+.028
+ ball(p,bulb,lx,ly,lz,.035,.035,.035,'lit')
+ glow(p,lx,ly,lz+.045,.49)
  }
  }
  const topper=star(p,'#ffc252',0,4.47,0,.4)
