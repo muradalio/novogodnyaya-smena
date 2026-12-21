@@ -23,27 +23,14 @@ svg{width:25px;height:25px;fill:currentColor}
 #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
 #intro{text-align:center}
 .sign{
- --marquee-bulbs:radial-gradient(circle,#fffbd7 16%,#fff5b4 26%,#ffa629bb 37%,transparent 55%);
- position:absolute;top:8%;left:50%;transform:translateX(-50%);width:min(64vw,76vh);padding:.82em .35em .86em;
- font-size:min(3.2vw,3.7vh);border:.12em solid #ffc874;border-radius:.64em;
- background:radial-gradient(ellipse at 50% 70%,#1f76d1 0%,#0a2856 81%);
- box-shadow:0 0 0 .11em #84412a,0 .2em 0 .13em #47271e,0 .5em .9em #04142999,inset 0 0 0 .1em #17396c,inset 0 0 0 .15em #ffc874,inset 0 0 1em #081c3b;
- color:#e0f0ff;text-shadow:0 .09em #0c2e5d,0 0 .6em #80c6ff66
+ position:absolute;isolation:isolate;top:8%;left:50%;transform:translateX(-50%);width:min(64vw,76vh);
+ padding:.86em .5em .9em;font-size:min(3.2vw,3.7vh);color:#e0f0ff;text-shadow:0 .09em #0c2e5d,0 0 .6em #80c6ff66
 }
-.sign::before,.sign::after,.sign-brand::before{
- content:'';position:absolute;left:5%;right:5%;height:.34em;top:.23em;pointer-events:none;
- background:var(--marquee-bulbs) center/.72em .34em repeat-x;filter:drop-shadow(0 0 .17em #ffb34e)
-}
-.sign::before{mask-image:linear-gradient(to right,#000 0 29%,transparent 29% 71%,#000 71%)}
-.sign::after{top:auto;bottom:.22em}
+.sign-frame{position:absolute;z-index:-1;inset:auto 0 0;width:100%;height:calc(100% + 1.85em);pointer-events:none}
 .sign-brand{
- position:absolute;left:50%;bottom:calc(100% - .28em);transform:translateX(-50%);
- width:42%;height:1.9em;display:grid;place-items:center;padding-top:.29em;
- border:.12em solid #ffc874;border-bottom:0;border-radius:.65em .65em 0 0;
- background:linear-gradient(#091e48,#0a2856);
- box-shadow:0 -.05em 0 .1em #84412a,inset .07em .07em #a46740,inset -.07em 0 #a46740
+ position:absolute;left:50%;bottom:calc(100% - .2em);transform:translateX(-50%);
+ width:42%;height:1.75em;display:grid;place-items:center;padding-top:.29em
 }
-.sign-brand::before{left:10%;right:10%;top:.12em;height:.29em}
 .sign-brand img{display:block;width:74%;height:auto;padding:.1em .22em;background:#f7fbff;border-radius:.2em}
 .sign-title{font-weight:1000;font-family:"Arial Black","Avenir Next",Arial,sans-serif;line-height:1.04;font-size:1.52em;white-space:nowrap;letter-spacing:-.05em;color:#f6fbff;text-shadow:0 .045em #79b9f4,0 .092em #2466ac,0 .16em .18em #041c3d}
 .sign-caption{font-size:.66em;display:block;margin-top:.62em;text-wrap:balance}
@@ -161,7 +148,7 @@ a{color:#ffcc66}
 <div class="clock" hidden>ДО СЕАНСА<b>05:00</b></div>
 <button id="sound" aria-label="Звук" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z"/><g stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path class="on" d="M15 9Q18 12 15 15 M18 6Q24 12 18 18"/><path class="off" d="M16 10L21 15M21 10L16 15"/></g></svg></button>
 <button id="pause" aria-label="Пауза" hidden><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></header>
-<div id="intro"><div class="sign"><div class="sign-brand"><img src="__KINOPLAN_LOGO__" alt="Киноплан" width="140" height="18"></div><div class="sign-title">НОВОГОДНЯЯ СМЕНА</div><span class="sign-caption">5 минут до сеанса — и все зрители бегут в бар!</span></div>
+<div id="intro"><div class="sign"><canvas class="sign-frame" aria-hidden="true"></canvas><div class="sign-brand"><img src="__KINOPLAN_LOGO__" alt="Киноплан" width="140" height="18"></div><div class="sign-title">НОВОГОДНЯЯ СМЕНА</div><span class="sign-caption">5 минут до сеанса — и все зрители бегут в бар!</span></div>
 <div id="bottom"><div id="intro-actions"><button class="primary" id="start">Начать смену</button>
 <a class="primary" id="intro-top" href="https://popmotor.no-humans.ru/leaderboard">Топ игроков</a></div>
 <p id="help">Выберите товар внизу, чтобы отдать зрителю. За скорость и серии — больше очков. <small>Клавиши 1–4</small></p></div></div>
