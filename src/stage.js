@@ -13,7 +13,7 @@ const world=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,65)
 const v=(x,y,z)=>new T.Vector3(x,y,z)
 camera.position.set(0,7.5,12.99)
 camera.rotation.x=-pi/6
-const lobby=new T.Scene();lobby.background=new T.Color(0x0b2548)
+const lobby=new T.Scene();lobby.background=new T.Color(0x151633)
 function light(s,color,intensity,x,y,z){
  const l=new T.DirectionalLight(color,intensity)
  l.position.set(x,y,z);s.add(l);return l
@@ -21,7 +21,7 @@ function light(s,color,intensity,x,y,z){
 function studio(s){
  s.environment=maps.sky
  const roomLight=s===lobby
- s.add(new T.HemisphereLight(0xd8eeff,0x899ac8,roomLight?.44:.79))
+ s.add(new T.HemisphereLight(0xfff1ff,0xd78e88,roomLight?.44:.79))
  if(roomLight||s===world||s.name==='snacks')shadowRig(s,roomLight?14:8,roomLight?2048:1024)
  else light(s,0xffe6c7,2.55,-4,8,6)
  light(s,0x9ccaff,roomLight?.39:.85,6,3,1)
@@ -99,25 +99,24 @@ function radial(stops){
 }
 const glint=new T.SpriteMaterial({map:radial([[0,'#fff9e6'],[.12,'#ffc450ac'],[.46,'#ff912538'],[1,'#ff770000']]),blending:T.AdditiveBlending,depthWrite:false,transparent:true})
 function glow(g,x,y,z,r){let s=new T.Sprite(glint);s.position.set(x,y,z);s.scale.setScalar(r);g.add(s)}
-const ao=new T.MeshBasicMaterial({map:radial([[0,'#06192fe6'],[.32,'#04162ca6'],[.64,'#061b3345'],[1,'#07162b00']]),depthWrite:false,transparent:true})
+const ao=new T.MeshBasicMaterial({map:radial([[0,'#180b23e6'],[.32,'#16081da6'],[.64,'#22091f45'],[1,'#1c102100']]),depthWrite:false,transparent:true})
 function plane(g,material,x,y,z,w,h){
  return mesh(g,geom('plane',()=>new T.PlaneGeometry()),material,x,y,z,w,h,1)
 }
 function shadow(g,x,z,w,d,y=.018){
  return plane(g,ao,x,y,z,w,d).rotateX(-pi/2)
 }
-const brandBlue='#1f76d1'
 const gold='#f5ab42',ivory='#fff4d9',dark='#19132a',ruby='#c60d30',pine='#026150',bulb='#fff3ad'
 const room=group(lobby)
-const counterReceiver=plane(world,new T.ShadowMaterial({opacity:.34,color:0x07172e,depthWrite:false}),0,1.049,0,30,1.6)
+const counterReceiver=plane(world,new T.ShadowMaterial({opacity:.34,color:0x16070f,depthWrite:false}),0,1.049,0,30,1.6)
 counterReceiver.rotateX(-pi/2);counterReceiver.receiveShadow=true
-const receiver=plane(world,new T.ShadowMaterial({opacity:.325,color:0x05162f,depthWrite:false}),0,.01,0,20,10)
+const receiver=plane(world,new T.ShadowMaterial({opacity:.325,color:0x230b24,depthWrite:false}),0,.01,0,20,10)
 receiver.rotateX(-pi/2);receiver.receiveShadow=true
 // Cache the snacks in front of the animated guests, separately from the lobby.
 const foreground=new T.Scene(),snacks=group(foreground)
 foreground.name='snacks'
  studio(foreground)
- const snackShadow=plane(foreground,new T.ShadowMaterial({opacity:.34,color:0x06182e,depthWrite:false}),0,1.05,0,30,1.6)
+ const snackShadow=plane(foreground,new T.ShadowMaterial({opacity:.34,color:0x230c12,depthWrite:false}),0,1.05,0,30,1.6)
  snackShadow.rotation.x=-pi/2;snackShadow.receiveShadow=true
 function gift(g,x,z,r,col,ribbon){
  const p=group(g,x,0,z);p.rotation.y=x*3
@@ -131,13 +130,13 @@ function gift(g,x,z,r,col,ribbon){
 }
 function carpetMap(){
  const el=canvas(512),a=el.getContext('2d')
- a.fillStyle='#205b9a';a.fillRect(0,0,512,512)
- a.strokeStyle='#3873b0';a.lineWidth=2
+ a.fillStyle='#92213c';a.fillRect(0,0,512,512)
+ a.strokeStyle='#b43547';a.lineWidth=2
  for(let x=0;x<=512;x+=128)for(let y=0;y<=512;y+=128){
  a.beginPath();a.moveTo(x,y-64);a.lineTo(x+64,y);a.lineTo(x,y+64);a.lineTo(x-64,y);a.closePath();a.stroke()
- a.strokeStyle='#4684c1';a.beginPath()
+ a.strokeStyle='#be454e';a.beginPath()
  a.moveTo(x-15,y);a.lineTo(x,y-15);a.lineTo(x+15,y);a.lineTo(x,y+15);a.closePath();a.stroke()
- a.fillStyle='#76a7d7';a.beginPath()
+ a.fillStyle='#de785f';a.beginPath()
  for(let j=0;j<8;j++){const r=j%2?3:12;a.lineTo(x+r*cos(j*pi/4),y+r*sin(j*pi/4))}
  a.fill()
  }
@@ -153,9 +152,9 @@ const widthAt=f=>depthAt(f)*.64984*aspect
 const signs=[1,2,3].map(n=>{
  const el=canvas(512,128),c=el.getContext('2d')
  c.fillStyle='#ffbe54';c.fillRect(0,0,512,128)
- c.fillStyle='#133f72';c.fillRect(4,4,504,120)
+ c.fillStyle='#461124';c.fillRect(4,4,504,120)
  c.textAlign='center';c.font='900 72px Arial';c.fillStyle='#fff4bc'
- c.shadowColor='#518bd0';c.shadowBlur=15
+ c.shadowColor='#ff8300';c.shadowBlur=15
  c.fillText('ЗАЛ  0'+n,256,89)
  return new T.MeshBasicMaterial({map:texture(el)})
 })
@@ -166,14 +165,14 @@ function buildRoom(){
  }
  const back=zAt(.297)
  receiver.position.z=zAt(.727)-5
- block(room,'#132d52',0,4,back-.28,80,8,.5)
- block(room,'#182c46',0,-.17,0,80,.3,28)
+ block(room,'#13263f',0,4,back-.28,80,8,.5)
+ block(room,'#24243d',0,-.17,0,80,.3,28)
  for(let i=-16;i<=16;i++)for(let j=-4;j<=4;j++){
- block(room,(i+j)%2?'#182e48':'#264563',i*2,-.048,j*2,1.98,.08,1.98,'floor')
+ block(room,(i+j)%2?'#1a2636':'#253749',i*2,-.048,j*2,1.98,.08,1.98,'floor')
  }
  for(let i=-16;i<=16;i++){
  const x=i*1.73
- block(room,'#102b50',x,2.2,back,1.62,4.4,.13)
+ block(room,'#0e2037',x,2.2,back,1.62,4.4,.13)
  for(const d of [-1,1])block(room,'#785039',x+d*.76,2,back+.08,.028,4,.02,'metal')
  if(i%2===0){
  block(room,gold,x,1.88,back+.16,.32,2.42,.18,'metal')
@@ -188,17 +187,17 @@ function buildRoom(){
  for(const y of [.12,.26,3.54,3.75])block(room,gold,0,y,back+.17,70,.06,.12,'metal')
  for(let j=-1;j<=1;j++){
  const x=j*6.92
- block(room,'#1b4677',x,1.55,back+.32,3.42,3.1,.38)
+ block(room,'#462036',x,1.55,back+.32,3.42,3.1,.38)
  for(const d of [-1,1]){
- block(room,'#1b4c85',x+d*.73,1.39,back+.55,1.42,2.8,.14,'leather')
+ block(room,'#661530',x+d*.73,1.39,back+.55,1.42,2.8,.14,'leather')
  const px=x+d*.75
  for(const sign of [-1,1])block(room,gold,px+sign*.523,1.34,back+.64,.018,2.33,.012,'metal')
  for(const y of [.178,2.486])block(room,gold,px,y,back+.64,1.047,.018,.012,'metal')
  for(let j=0;j<3;j++)block(room,'#ad753a',x+d*(1.67+.091*j),1.5,back+.46,.042,3.05-.22*j,.11,'metal')
  for(const y of [.33,2.31])star(room,gold,px,y,back+.643,.068)
- block(room,'#102947',px,1.617,back+.64,.561,.76,.052)
+ block(room,'#281629',px,1.617,back+.64,.561,.76,.052)
  block(room,gold,px,1.617,back+.676,.501,.704,.021,'metal')
- block(room,'#173f66',px,1.617,back+.691,.442,.641,.01,'enamel')
+ block(room,'#12253a',px,1.617,back+.691,.442,.641,.01,'enamel')
  block(room,gold,px,1.617,back+.71,.447,.026,.015,'metal')
  block(room,gold,x+d*.19,1.43,back+.7,.055,.65,.1,'metal')
  block(room,gold,x+d*1.55,1.47,back+.6,.054,2.97,.1,'metal')
@@ -211,11 +210,11 @@ function buildRoom(){
  let x=i*.225,y=3.82-.5*cos(x*1.09)
  ball(room,pine,x,y,back+.95,.23,.145,.186)
  for(let j=0;j<3;j++)branch(room,x,y,back+.946,i*.5+j*2,.24+.4*sin(i+j),.39)
- if(i%14===7)bow(room,x,y-.086,back+1.273,.66,brandBlue)
+ if(i%14===7)bow(room,x,y-.086,back+1.273,.66,ruby)
  if(i%2===0){
  ball(room,bulb,x,y-.14,back+1.2,.063,.063,.063,'lit')
  glow(room,x,y-.14,back+1.27,.68)
- }else ball(room,i%3?brandBlue:gold,x,y-.29,back+1.08,.115,.14,.115,'metal')
+ }else ball(room,i%3?ruby:gold,x,y-.29,back+1.08,.115,.14,.115,'metal')
  }
  rug.map.repeat.set(rail*.62,5)
  plane(room,rug,0,.002,0,rail*2,18).rotateX(-pi/2)
@@ -231,12 +230,12 @@ function buildRoom(){
  cyl(room,gold,x,.56,z,.055,1,.84,'metal')
  cyl(room,gold,x,.062,z,.246,.12,.6,'metal')
  cyl(room,gold,x,.99,z,.098,.16,.9,'metal')
- cyl(room,'#172e4b',x,.51,z,.062,.56,1,'leather')
+ cyl(room,'#39181b',x,.51,z,.062,.56,1,'leather')
  for(const y of [.196,.245,.768,.812,.942,1.062])cyl(room,gold,x,y,z,y<.9?.083:.126,.027,1,'metal')
  ball(room,gold,x,.189,z,.105,.094,.105,'metal')
  ball(room,gold,x,1.19,z,.155,.155,.155,'metal')
  shadow(room,x,z,.88,.69)
- if(j<4)tube(room,mat('#2364ac','velvet'),[[0,1,0],[0,.63,1.175],[0,1,2.35]],.059).position.set(x,0,z)
+ if(j<4)tube(room,mat('#a71930','velvet'),[[0,1,0],[0,.63,1.175],[0,1,2.35]],.059).position.set(x,0,z)
  }
  const tx=Math.min(rail+2.31,widthAt(.5)*.389)
  pineTree(room,d*tx,zAt(.5),Math.min(.878,tx*.186))

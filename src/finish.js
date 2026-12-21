@@ -48,7 +48,7 @@ function surfaces(){
  const fleck=repeatMap(stone)
  const env=canvas(512,256),a=env.getContext('2d')
  const g=a.createLinearGradient(0,0,0,256)
- for(const [at,color] of [[0,'#94aac0'],[.32,'#2d4d74'],[.53,'#0b254c'],[.55,'#4473a5'],[1,'#11274e']])g.addColorStop(at,color)
+ for(const [at,color] of [[0,'#908389'],[.32,'#443451'],[.53,'#11112c'],[.55,'#8e4839'],[1,'#291729']])g.addColorStop(at,color)
  a.fillStyle=g;a.fillRect(0,0,512,256)
  for(let j=0;j<12;j++){
  a.fillStyle=['#fff1c8','#f78941','#aecaff','#fffbee'][j%4]
@@ -140,7 +140,7 @@ function pineTree(g,x,z,size){
  const X=q*sin(a),Z=q*cos(a),Y=y+dy
  if(i%3===1){
  const b=.095+rand()*.057
- ball(p,(i+j)%4===1?brandBlue:gold,X,Y-.1,Z,b,b,b,'metal')
+ ball(p,(i+j)%4===1?'#e80a24':gold,X,Y-.1,Z,b,b,b,'metal')
  cyl(p,gold,X,Y+b-.09,Z,.042,.054,1,'metal')
  }else{
  ball(p,bulb,X,Y,Z,.043,.043,.043,'lit')
@@ -150,5 +150,5 @@ function pineTree(g,x,z,size){
  }
  const topper=star(p,'#ffc252',0,4.47,0,.4)
  topper.rotateX(-.4);glow(p,0,4.51,.19,1.34)
- gift(p,-.64,1,.7,brandBlue,gold);gift(p,.55,.95,.8,'#31649a',ivory);gift(p,.08,1.4,.51,gold,brandBlue)
+ gift(p,-.64,1,.7,ruby,gold);gift(p,.55,.95,.8,'#1c697c',ivory);gift(p,.08,1.4,.51,gold,ruby)
 }

@@ -8,15 +8,15 @@ function escape(value) {
 
 const styles = `
 *{box-sizing:border-box}
-:root{color:#f1f7ff;background:#071c34;font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-body{margin:0;background:radial-gradient(ellipse at 50% 20%,#1a4b7f,#071c34 72%);min-height:100vh}
+:root{color:#fff3dd;background:#151021;font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;background:radial-gradient(ellipse at 50% 20%,#56313e,#151021 72%);min-height:100vh}
 main{width:min(100%,1080px);margin:auto;padding:clamp(0px,3vw,26px) 0 32px}
-.hero{position:relative;overflow:hidden;border-radius:26px 26px 0 0;background:#102b4b}
+.hero{position:relative;overflow:hidden;border-radius:26px 26px 0 0;background:#312239}
 .hero picture,.hero picture img{display:block;width:100%}
 .hero-brand{position:absolute;z-index:1;top:clamp(12px,2.4vw,25px);left:clamp(14px,2.4vw,25px);padding:clamp(10px,1.3vw,15px) clamp(13px,1.7vw,22px);background:#f7fbff;border:1px solid #9bc7efd0;border-radius:12px;box-shadow:0 6px 20px #04152e99}
 .hero-brand img{display:block;width:clamp(136px,24vw,216px);height:auto}
 .hero picture img{height:clamp(240px,42vw,455px);object-fit:cover;object-position:center 45%}
-.hero::after{content:'';position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#0b2340 96%);pointer-events:none}
+.hero::after{content:'';position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#201327 96%);pointer-events:none}
 .leaderboard-page .hero{background:transparent}
 .leaderboard-page .hero::after{display:none}
 .leaderboard-page .hero picture{
@@ -24,37 +24,37 @@ main{width:min(100%,1080px);margin:auto;padding:clamp(0px,3vw,26px) 0 32px}
   -webkit-mask-image:linear-gradient(to bottom,#000 40%,#000c 64%,#0006 84%,transparent 100%);
   mask-image:linear-gradient(to bottom,#000 40%,#000c 64%,#0006 84%,transparent 100%)
 }
-.content{position:relative;width:min(calc(100% - 28px),680px);margin:-48px auto 0;border:1px solid #80bbf16a;border-radius:24px;padding:clamp(18px,4vw,36px);text-align:center;background:linear-gradient(150deg,#1c4268,#0c2948 66%);box-shadow:0 12px 45px #021021a3}
+.content{position:relative;width:min(calc(100% - 28px),680px);margin:-48px auto 0;border:1px solid #ffcf783d;border-radius:24px;padding:clamp(18px,4vw,36px);text-align:center;background:linear-gradient(150deg,#38243c,#211629 66%);box-shadow:0 12px 45px #100a17a3}
 h1{font-size:clamp(24px,5vw,36px);letter-spacing:-.03em;line-height:1.13;margin:0 0 .45em}
 p{margin:.65em 0}
-.name{color:#c1e7ff;font-size:1.12em;font-weight:650;overflow-wrap:anywhere}
-.score{display:block;color:#b4dfff;font-size:clamp(50px,11vw,86px);font-weight:850;line-height:.98}
-.unit,.muted,dt{color:#c5daef}
+.name{color:#ffcf80;font-size:1.12em;font-weight:650;overflow-wrap:anywhere}
+.score{display:block;color:#ffdd85;font-size:clamp(50px,11vw,86px);font-weight:850;line-height:.98}
+.unit,.muted,dt{color:#dac7cb}
 .stats{display:flex;justify-content:center;gap:14px;margin:20px auto}
 .stats div{flex:1;max-width:185px;background:#ffffff0b;border-radius:14px;padding:9px}
 dt{font-size:.84em}dd{margin:2px 0 0;font-size:1.26em;font-weight:800}
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:18px}
-a{color:#bde5ff}
-nav a,nav button{font:inherit;font-weight:750;text-decoration:none;padding:10px 16px;border:1px solid #9acaff55;border-radius:999px}
-nav a:first-of-type,nav button{color:#fff;background:#1768b6}
+a{color:#ffe1a3}
+nav a,nav button{font:inherit;font-weight:750;text-decoration:none;padding:10px 16px;border:1px solid #ffda8250;border-radius:999px}
+nav a:first-of-type,nav button{color:#4b2514;background:#ffd476}
 nav button{cursor:pointer;min-height:44px}
-nav button:hover{background:#1b74c8}
-nav button.secondary{background:#214b76;color:#e1f1ff}
-nav button.secondary:hover{background:#2a5b89}
+nav button:hover{background:#ffe5a4}
+nav button.secondary{background:#493347;color:#ffe4a8}
+nav button.secondary:hover{background:#5b4057}
 nav button:disabled{opacity:.65}
-.copy-status{color:#bddfff;margin:10px 0 0}
+.copy-status{color:#ffd989;margin:10px 0 0}
 .copy-status:empty{margin:0}
-.copy-field{width:min(100%,440px);padding:8px;margin-top:8px;border-radius:8px;border:1px solid #9acaff55;background:#0c2947;color:#f1f7ff;font:inherit}
+.copy-field{width:min(100%,440px);padding:8px;margin-top:8px;border-radius:8px;border:1px solid #ffda8250;background:#191325;color:#fff4db;font:inherit}
 table{width:100%;border-collapse:collapse;text-align:left;margin:16px 0}
 th,td{border-bottom:1px solid #ffffff24;padding:9px 5px}
-th{font-size:.77em;color:#cddff1}
-td:first-child{width:2.5ch;color:#adcffa;font-weight:800}
+th{font-size:.77em;color:#e3cbcf}
+td:first-child{width:2.5ch;color:#ffd483;font-weight:800}
 td:nth-child(2){overflow-wrap:anywhere}
 th:nth-child(n+3),td:nth-child(n+3){text-align:right;padding-left:9px;white-space:nowrap}
 tbody tr:nth-child(-n+3) a{font-weight:800}
-tr.own-rank{background:#1f76d130}
-tr.own-rank td:first-child{box-shadow:inset 3px 0 #72bcff;padding-left:9px}
-.rank-you{display:inline-block;font-size:.73em;font-weight:800;white-space:nowrap;margin-left:.25em;padding:1px 5px;border-radius:8px;color:#e5f4ff;background:#1a5d9c}
+tr.own-rank{background:#ffcb7130}
+tr.own-rank td:first-child{box-shadow:inset 3px 0 #ffcb71;padding-left:9px}
+.rank-you{display:inline-block;font-size:.73em;font-weight:800;white-space:nowrap;margin-left:.25em;padding:1px 5px;border-radius:8px;color:#fff2d6;background:#65393c}
 .rank-you[hidden]{display:none}
 .rank-you span{color:#ffd47e}
 @media(max-width:600px){main{padding-top:0}.hero{border-radius:0}.hero picture img{height:clamp(238px,74vw,375px);object-position:center 53%}.content{margin-top:-41px}.stats{gap:8px}th,td{padding:9px 3px}}
@@ -68,9 +68,9 @@ function page({ title, description, body, pageClass = '' }) {
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(description)}">
-<meta property="og:image" content="${publicOrigin}/lobby.webp?v=kinoplan-wood-counter">
+<meta property="og:image" content="${publicOrigin}/lobby.webp?v=warm-scene">
 <style>${styles}</style></head>
-<body class="${pageClass}"><main><div class="hero"><div class="hero-brand"><img src="/kinoplan-logo.svg?v=kinoplan-blue" alt="Киноплан" width="140" height="18"></div><picture><source media="(max-width:600px)" srcset="/lobby-mobile.webp?v=kinoplan-wood-counter"><img src="/lobby.webp?v=kinoplan-wood-counter" alt=""></picture></div>
+<body class="${pageClass}"><main><div class="hero"><div class="hero-brand"><img src="/kinoplan-logo.svg?v=kinoplan-blue" alt="Киноплан" width="140" height="18"></div><picture><source media="(max-width:600px)" srcset="/lobby-mobile.webp?v=warm-scene"><img src="/lobby.webp?v=warm-scene" alt=""></picture></div>
 <section class="content">${body}</section></main></body></html>`
 }
 
