@@ -17,6 +17,13 @@ main{width:min(100%,1080px);margin:auto;padding:clamp(0px,3vw,26px) 0 32px}
 .hero-brand img{display:block;width:clamp(136px,24vw,216px);height:auto}
 .hero picture img{height:clamp(240px,42vw,455px);object-fit:cover;object-position:center 45%}
 .hero::after{content:'';position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#0b2340 96%);pointer-events:none}
+.leaderboard-page .hero{background:transparent}
+.leaderboard-page .hero::after{display:none}
+.leaderboard-page .hero picture{
+  filter:brightness(.92);
+  -webkit-mask-image:linear-gradient(to bottom,#000 40%,#000c 64%,#0006 84%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 40%,#000c 64%,#0006 84%,transparent 100%)
+}
 .content{position:relative;width:min(calc(100% - 28px),680px);margin:-48px auto 0;border:1px solid #80bbf16a;border-radius:24px;padding:clamp(18px,4vw,36px);text-align:center;background:linear-gradient(150deg,#1c4268,#0c2948 66%);box-shadow:0 12px 45px #021021a3}
 h1{font-size:clamp(24px,5vw,36px);letter-spacing:-.03em;line-height:1.13;margin:0 0 .45em}
 p{margin:.65em 0}
@@ -53,7 +60,7 @@ tr.own-rank td:first-child{box-shadow:inset 3px 0 #72bcff;padding-left:9px}
 @media(max-width:600px){main{padding-top:0}.hero{border-radius:0}.hero picture img{height:clamp(238px,74vw,375px);object-position:center 53%}.content{margin-top:-41px}.stats{gap:8px}th,td{padding:9px 3px}}
 `
 
-function page({ title, description, body }) {
+function page({ title, description, body, pageClass = '' }) {
   return `<!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -63,7 +70,7 @@ function page({ title, description, body }) {
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:image" content="${publicOrigin}/lobby.webp?v=kinoplan-wood-counter">
 <style>${styles}</style></head>
-<body><main><div class="hero"><div class="hero-brand"><img src="/kinoplan-logo.svg?v=kinoplan-blue" alt="Киноплан" width="140" height="18"></div><picture><source media="(max-width:600px)" srcset="/lobby-mobile.webp?v=kinoplan-wood-counter"><img src="/lobby.webp?v=kinoplan-wood-counter" alt=""></picture></div>
+<body class="${pageClass}"><main><div class="hero"><div class="hero-brand"><img src="/kinoplan-logo.svg?v=kinoplan-blue" alt="Киноплан" width="140" height="18"></div><picture><source media="(max-width:600px)" srcset="/lobby-mobile.webp?v=kinoplan-wood-counter"><img src="/lobby.webp?v=kinoplan-wood-counter" alt=""></picture></div>
 <section class="content">${body}</section></main></body></html>`
 }
 
@@ -178,6 +185,7 @@ export function leaderboard(top) {
     highlightOwnRank()
     </script>` : ''
   return page({
+    pageClass: 'leaderboard-page',
     title: 'Топ игроков · Новогодняя смена',
     description: 'Лучшие опубликованные результаты игроков.',
     body: '<h1>Топ игроков</h1>' + table + '<nav><a href="/">Начать смену</a></nav>' + highlight
