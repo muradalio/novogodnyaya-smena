@@ -26,7 +26,7 @@ svg{width:25px;height:25px;fill:currentColor}
 .sign:before,.sign:after{content:'';position:absolute;left:6%;right:6%;height:.34em;top:.23em;background:radial-gradient(circle,#fffbd7 17%,#fff5b4 26%,#ffa629bb 37%,transparent 56%) center/.77em .34em repeat-x;filter:drop-shadow(0 0 4px orange)}
 .sign:after{top:auto;bottom:.23em}
 .sign div{font-weight:1000;font-family:"Arial Black","Avenir Next",Arial,sans-serif;line-height:1.04;font-size:1.52em;white-space:nowrap;letter-spacing:-.05em;color:#fffbdf;text-shadow:0 .045em #e48947,0 .092em #ad3928,0 .16em .18em #3d071c}
-.sign span{font-size:.66em;display:block;letter-spacing:0;margin-top:.62em}
+.sign span{font-size:.66em;display:block;letter-spacing:0;margin-top:.62em;text-wrap:balance}
 #bottom,footer{position:absolute;bottom:2.6%;width:100%;display:flex;align-items:center;justify-content:center;gap:16px}
 #bottom{flex-direction:column;gap:1.35vh}
 .primary{padding:0 1.65em;height:clamp(49px,8.2vh,82px);border-radius:99px;background:linear-gradient(#ffe786,#ffb629);color:#4d210f;box-shadow:inset 0 3px 1px #fff3b7,0 5px #ca5d18,0 10px 24px #29031277;font-size:clamp(19px,3.1vh,34px);font-weight:900;letter-spacing:-.035em}
@@ -140,7 +140,7 @@ a{color:#ffcc66}
 <div class="clock" hidden>ДО СЕАНСА<b>05:00</b></div>
 <button id="sound" aria-label="Звук" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z"/><g stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path class="on" d="M15 9Q18 12 15 15 M18 6Q24 12 18 18"/><path class="off" d="M16 10L21 15M21 10L16 15"/></g></svg></button>
 <button id="pause" aria-label="Пауза" hidden><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></header>
-<div id="intro"><div class="sign"><div>НОВОГОДНЯЯ СМЕНА</div><span>Пять минут до сеанса. Весь зал хочет попкорн.</span></div>
+<div id="intro"><div class="sign"><div>НОВОГОДНЯЯ СМЕНА</div><span>5 минут до сеанса — и все зрители бегут в бар!</span></div>
 <div id="bottom"><div id="intro-actions"><button class="primary" id="start">Начать смену</button>
 <a class="primary" id="intro-top" href="https://popmotor.no-humans.ru/leaderboard">Топ игроков</a></div>
 <p id="help">Выберите товар внизу, чтобы отдать зрителю. За скорость и серии — больше очков. <small>Клавиши 1–4</small></p></div></div>
