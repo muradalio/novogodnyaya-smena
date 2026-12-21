@@ -27,8 +27,8 @@ function badge(x,y,size,a,elapsed){
  const fade=Math.min(1,(t-a.done)/.7)
  ctx.globalAlpha=1-fade*fade
  ctx.translate(0,-fade*H*.056)
- ctx.textAlign='center';ctx.shadowColor='#220b22';ctx.shadowBlur=6
- ctx.font='900 '+Math.max(14,size*.36)+'px Arial';ctx.fillStyle=a.ok?'#fff5b0':'#ffd2c9'
+ ctx.textAlign='center';ctx.shadowColor='#041c37';ctx.shadowBlur=6
+ ctx.font='900 '+Math.max(14,size*.36)+'px Arial';ctx.fillStyle=a.ok?'#e6f4ff':'#ffd2c9'
  ctx.fillText(a.ok?'+'+a.points:'0',0,0)
  ctx.font='900 '+Math.max(10,size*.18)+'px Arial';ctx.fillStyle='#fff'
  ctx.fillText(a.ok?a.rating:'Не успели',0,size*.254,size*1.36)
@@ -37,14 +37,14 @@ function badge(x,y,size,a,elapsed){
  const wait=elapsed-a.speed
  if(wait>=0)ctx.rotate(.084*sin(12*t))
  ctx.scale(size,size)
- ctx.shadowBlur=size*.19;ctx.shadowOffsetY=size*.064;ctx.shadowColor='#30152166'
+ ctx.shadowBlur=size*.19;ctx.shadowOffsetY=size*.064;ctx.shadowColor='#0b2f5566'
  ctx.beginPath();ctx.roundRect(-.56,-.52,1.12,1.01,.31)
  ctx.moveTo(-.145,.453);ctx.lineTo(0,.622);ctx.lineTo(.145,.453)
- const grad=ctx.createLinearGradient(0,-.52,0,.49);grad.addColorStop(0,'#ffffff');grad.addColorStop(1,'#ffefd6')
+ const grad=ctx.createLinearGradient(0,-.52,0,.49);grad.addColorStop(0,'#ffffff');grad.addColorStop(1,'#dfedfe')
  ctx.fillStyle=grad;ctx.fill();ctx.shadowColor='transparent'
  ctx.drawImage(food[a.type],-.48,-.5,.96,.96)
  if(wait>=0){ctx.lineCap='round';ctx.lineWidth=.061
- for(const [color,f] of [['#d2ad98',1],['#f53345',1-wait/2]]){
+ for(const [color,f] of [['#96aecb',1],['#f53345',1-wait/2]]){
  ctx.beginPath();ctx.moveTo(-.31,.398);ctx.lineTo(-.31+.62*f,.398);ctx.strokeStyle=color;ctx.stroke()
  }}
  ctx.restore()
