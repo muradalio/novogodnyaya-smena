@@ -45,6 +45,11 @@ td:first-child{width:2.5ch;color:#adcffa;font-weight:800}
 td:nth-child(2){overflow-wrap:anywhere}
 th:nth-child(n+3),td:nth-child(n+3){text-align:right;padding-left:9px;white-space:nowrap}
 tbody tr:nth-child(-n+3) a{font-weight:800}
+tr.own-rank{background:#1f76d130}
+tr.own-rank td:first-child{box-shadow:inset 3px 0 #72bcff;padding-left:9px}
+.rank-you{display:inline-block;font-size:.73em;font-weight:800;white-space:nowrap;margin-left:.25em;padding:1px 5px;border-radius:8px;color:#e5f4ff;background:#1a5d9c}
+.rank-you[hidden]{display:none}
+.rank-you span{color:#ffd47e}
 @media(max-width:600px){main{padding-top:0}.hero{border-radius:0}.hero picture img{height:clamp(238px,74vw,375px);object-position:center 53%}.content{margin-top:-41px}.stats{gap:8px}th,td{padding:9px 3px}}
 `
 
@@ -134,26 +139,47 @@ export function card(record) {
     </script>` })
 }
 
-export function leaderboard(records) {
+export function rankedResults(records) {
   const bestByName = new Map()
   const compare = (a, b) => b.score - a.score || b.best - a.best || b.count - a.count ||
     a.savedAt.localeCompare(b.savedAt) || a.id.localeCompare(b.id)
   for (const record of records) {
-    if (!record.name || record.score === 0) continue
+    if (!record.name || record.score <= 0) continue
     const nameKey = record.name.toLocaleLowerCase('ru-RU')
     const previous = bestByName.get(nameKey)
     if (!previous || compare(record, previous) < 0) bestByName.set(nameKey, record)
   }
-  const top = [...bestByName.values()].sort(compare).slice(0, 20)
+  return [...bestByName.values()].sort(compare).slice(0, 20)
+}
+
+export function leaderboard(top) {
   const rows = top.map((record, i) => `<tr><td>${i + 1}</td>
-    <td><a href="/result/${escape(record.id)}">${escape(record.name)}</a></td>
+    <td><a href="/result/${escape(record.id)}">${escape(record.name)}</a> <span class="rank-you" hidden><span aria-hidden="true">★</span> Вы</span></td>
     <td>${number.format(record.score)}</td><td>${record.count}</td><td>${record.best}</td></tr>`).join('')
   const table = top.length
     ? `<table aria-label="Лучшие результаты"><thead><tr><th scope="col">№</th><th scope="col">Игрок</th><th scope="col">Очки</th><th scope="col">Заказы</th><th scope="col">Серия</th></tr></thead><tbody>${rows}</tbody></table>`
     : '<p class="muted">У таблицы пока нет участников. Сыграй смену и опубликуй результат с именем.</p>'
+  const highlight = top.length ? `<script>
+    async function highlightOwnRank(){
+      try{
+        const id=localStorage.getItem('kinobarPlayerId')
+        if(!id)return
+        const response=await fetch('/leaderboard/me',{headers:{'X-Player-Id':id}})
+        if(!response.ok)return
+        const {resultId}=await response.json()
+        if(!resultId)return
+        const link=[...document.querySelectorAll('tbody a')].find(a=>a.pathname==='/result/'+resultId)
+        if(!link)return
+        const row=link.closest('tr')
+        row.classList.add('own-rank')
+        row.querySelector('.rank-you').hidden=false
+      }catch{}
+    }
+    highlightOwnRank()
+    </script>` : ''
   return page({
     title: 'Топ игроков · Новогодняя смена',
     description: 'Лучшие опубликованные результаты игроков.',
-    body: '<h1>Топ игроков</h1>' + table + '<nav><a href="/">Начать смену</a></nav>'
+    body: '<h1>Топ игроков</h1>' + table + '<nav><a href="/">Начать смену</a></nav>' + highlight
   })
 }

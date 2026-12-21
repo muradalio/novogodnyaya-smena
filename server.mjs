@@ -1,4 +1,4 @@
-import { card, leaderboard } from './public-pages.mjs'
+import { card, leaderboard, rankedResults } from './public-pages.mjs'
 import { createServer } from 'node:http'
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -135,7 +135,14 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
         const id = req.headers['x-player-id']
         return json(res, 200, { player: validId(id) ? players.get(id) ?? null : null })
       }
-      if (path === base + 'leaderboard') return send(res, 200, 'text/html; charset=utf-8', leaderboard(records.values()))
+      if (path === base + 'leaderboard/me') {
+        const deviceId = req.headers['x-player-id']
+        const record = validId(deviceId) && players.has(deviceId)
+          ? rankedResults(records.values()).find(item => item.deviceId === deviceId)
+          : undefined
+        return json(res, 200, { resultId: record?.id ?? null })
+      }
+      if (path === base + 'leaderboard') return send(res, 200, 'text/html; charset=utf-8', leaderboard(rankedResults(records.values())))
       if (path.startsWith(base + 'result/')) {
         const [id, resource, ...extra] = path.slice((base + 'result/').length).split('/')
         const record = extra.length ? undefined : records.get(id)
