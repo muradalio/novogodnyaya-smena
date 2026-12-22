@@ -18,11 +18,14 @@ function nextViewer(){
 }
 const arrivalsEnd=58
 const firstInterval=1.8
-const finalInterval=.7
+const midShift=30
+const midInterval=1.23
+const finalInterval=.45
 
 function arrivalInterval(time){
- const progress=Math.min(1,time/arrivalsEnd)
- return firstInterval+(finalInterval-firstInterval)*progress
+ if(time<midShift)return firstInterval+(midInterval-firstInterval)*(time/midShift)
+ const progress=Math.min(1,(time-midShift)/(arrivalsEnd-midShift))
+ return midInterval+(finalInterval-midInterval)*progress
 }
 
 function spawn(exclude){
@@ -91,7 +94,6 @@ function show(state){
  $('#overlay').hidden=play
  $('#again').hidden=play
  $('#again').textContent=end?'Ещё смену':'Продолжить'
- $('#save').hidden=!end
  $('#share').hidden=true
  $('h1').textContent=end?'Сеанс начался!':'Пауза'
  $('#result').innerHTML=end?'':'<p>Выберите товар внизу, чтобы отдать зрителю.<br>Первым заказ получит тот, кто ближе к стойке.</p><br>До 300 за скорость · 80 на последней трети пути · 30 при ожидании<br>−100 за ошибку<br>5 подряд — ×1,5 · 10 — ×2 · 20 — ×3'
@@ -107,10 +109,15 @@ function start(){
  draw()
  origin=performance.now()
 }
-let rank
+function resultRank(count){
+ if(count>=40)return 'Легенда кинобара'
+ if(count>=25)return 'Укротитель очереди'
+ if(count>=10)return 'Повелитель попкорна'
+ return 'Хранитель мандаринов'
+}
 function finish(){
  t=60
- rank=postcardRank(count)
+ const rank=resultRank(count)
  record=Math.max(record,score)
  try{localStorage.kinobarCinemaBest=record}catch{}
  show('end')

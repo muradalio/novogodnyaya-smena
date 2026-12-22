@@ -39,8 +39,6 @@ nav a,nav button{font:inherit;font-weight:750;text-decoration:none;padding:10px 
 nav a:first-of-type,nav button{color:#4b2514;background:#ffd476}
 nav button{cursor:pointer;min-height:44px}
 nav button:hover{background:#ffe5a4}
-nav button.secondary{background:#493347;color:#ffe4a8}
-nav button.secondary:hover{background:#5b4057}
 nav button:disabled{opacity:.65}
 .copy-status{color:#ffd989;margin:10px 0 0}
 .copy-status:empty{margin:0}
@@ -88,45 +86,21 @@ export function card(record) {
     <strong class="score">${number.format(record.score)}</strong><span class="unit">очков</span>
     <dl class="stats"><div><dt>Выдано заказов</dt><dd>${record.count}</dd></div><div><dt>Лучшая серия</dt><dd>${record.best}</dd></div></dl>
     <nav><button id="copy-result" type="button" hidden>Поделиться с друзьями</button>
-    <button id="download-postcard" type="button" class="secondary" hidden data-score="${record.score}" data-count="${record.count}" data-name="${escape(record.name||'')}">Скачать карточку с результатом</button>
     <a href="/">Побьёшь мой рекорд?</a><a href="/leaderboard">Топ игроков</a></nav>
-    <p id="download-status" class="copy-status" role="status"></p>
     <p id="copy-status" class="copy-status" role="status"></p>
     <input id="copy-link" class="copy-field" type="url" aria-label="Ссылка на результат" readonly hidden>
-    <script src="/postcard.js"></script>
     <script>
-    const downloadButton=document.getElementById('download-postcard')
-    const downloadStatus=document.getElementById('download-status')
     const copyButton=document.getElementById('copy-result')
-    const artwork=new Image()
-    async function enableOwnerActions(){
+    async function enableCopyForOwner(){
       try{
         const id=localStorage.getItem('kinobarPlayerId')
         if(!id)return
-        const url=new URL(location.pathname+'/postcard',location.origin)
+        const url=new URL(location.pathname+'/owner',location.origin)
         const response=await fetch(url,{headers:{'X-Player-Id':id}})
-        if(!response.ok)return
-        copyButton.hidden=false
-        const blobUrl=URL.createObjectURL(await response.blob())
-        try{
-          artwork.src=blobUrl
-          await artwork.decode()
-          downloadButton.hidden=false
-        }finally{
-          URL.revokeObjectURL(blobUrl)
-        }
+        if(response.ok)copyButton.hidden=false
       }catch{}
     }
-    enableOwnerActions()
-    downloadButton.addEventListener('click',()=>{
-      downloadStatus.textContent=''
-      try{
-        const {score,count,name}=downloadButton.dataset
-        downloadPostcard({artwork,score:Number(score),count:Number(count),name})
-      }catch{
-        downloadStatus.textContent='Не удалось скачать карточку. Попробуйте ещё раз.'
-      }
-    })
+    enableCopyForOwner()
     const copyStatus=document.getElementById('copy-status')
     const copyLink=document.getElementById('copy-link')
     copyButton.addEventListener('click',async()=>{
@@ -146,13 +120,17 @@ export function card(record) {
     </script>` })
 }
 
+export function leaderboardNameKey(name) {
+  return name.toLocaleLowerCase('ru-RU')
+}
+
 export function rankedResults(records) {
   const bestByName = new Map()
   const compare = (a, b) => b.score - a.score || b.best - a.best || b.count - a.count ||
     a.savedAt.localeCompare(b.savedAt) || a.id.localeCompare(b.id)
   for (const record of records) {
     if (!record.name || record.score <= 0) continue
-    const nameKey = record.name.toLocaleLowerCase('ru-RU')
+    const nameKey = leaderboardNameKey(record.name)
     const previous = bestByName.get(nameKey)
     if (!previous || compare(record, previous) < 0) bestByName.set(nameKey, record)
   }

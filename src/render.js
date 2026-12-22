@@ -126,9 +126,6 @@ function frame(now){
  else if(mode==='intro'){idle=now*.001;draw()}
  requestAnimationFrame(frame)
 }
-$('#save').onclick=()=>{
- downloadPostcard({artwork:postcardArtwork($('#set'),food),score,count})
-}
 resize()
 new ResizeObserver(()=>{if(scene.isConnected&&scene.clientWidth&&scene.clientHeight&&(W!==scene.clientWidth||H!==scene.clientHeight))resize()}).observe(scene)
 requestAnimationFrame(frame)

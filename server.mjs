@@ -1,4 +1,4 @@
-import { card, leaderboard, rankedResults } from './public-pages.mjs'
+import { card, leaderboard, leaderboardNameKey, rankedResults } from './public-pages.mjs'
 import { createServer } from 'node:http'
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -13,9 +13,6 @@ const players = new Map()
 const wrongProductPenalty = 100
 const page = readFileSync(resolve(root, 'index.html'))
 const kinoplanLogo = readFileSync(resolve(root, 'src/kinoplan-logo.svg'))
-const logoDataUrl = 'data:image/svg+xml;base64,' + kinoplanLogo.toString('base64')
-const postcardScript = readFileSync(resolve(root, 'src/postcard.js'), 'utf8').replace('__KINOPLAN_LOGO__', logoDataUrl)
-const postcardBackdrop = readFileSync(resolve(root, 'postcard-backdrop.webp'))
 const images = new Map([
   ['/preview.jpg', 'image/jpeg'],
   ['/lobby.webp', 'image/webp'],
@@ -109,6 +106,12 @@ async function save(req, res) {
     return json(res, 400, { error: 'invalid_name' })
   }
   if (name && !deviceId) return json(res, 400, { error: 'device_required' })
+  if (!player && name) {
+    const nameKey = leaderboardNameKey(name)
+    if (rankedResults(records.values()).some(record => leaderboardNameKey(record.name) === nameKey)) {
+      return json(res, 409, { error: 'name_taken' })
+    }
+  }
 
   const record = {
     id, score, count, best, mistakes,
@@ -128,7 +131,6 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
     if (req.method === 'GET') {
       if (path === base || path === base + 'index.html') return send(res, 200, 'text/html; charset=utf-8', page)
       if (path === base + 'kinoplan-logo.svg') return send(res, 200, 'image/svg+xml', kinoplanLogo, 'public, max-age=3600')
-      if (path === base + 'postcard.js') return send(res, 200, 'text/javascript; charset=utf-8', postcardScript)
       const image = images.get(path)
       if (image) return send(res, 200, image.type, image.data, 'public, max-age=3600')
       if (path === base + 'player') {
@@ -146,11 +148,12 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
       if (path.startsWith(base + 'result/')) {
         const [id, resource, ...extra] = path.slice((base + 'result/').length).split('/')
         const record = extra.length ? undefined : records.get(id)
-        if (resource === 'postcard') {
+        if (resource === 'owner') {
           if (!record) return json(res, 404, { error: 'not_found' })
           const deviceId = req.headers['x-player-id']
           if (!validId(deviceId) || record.deviceId !== deviceId) return json(res, 403, { error: 'not_owner' })
-          return send(res, 200, 'image/webp', postcardBackdrop)
+          res.writeHead(204, { 'Cache-Control': 'no-store' })
+          return res.end()
         }
         const visibleRecord = resource === undefined ? record : undefined
         return send(res, visibleRecord ? 200 : 404, 'text/html; charset=utf-8', card(visibleRecord))

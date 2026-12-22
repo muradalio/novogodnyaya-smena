@@ -104,9 +104,13 @@ async function publish(result,copy){
   else announceShare('Новый рекорд сохранён.')
  }catch(error){
   if(!isCurrent(result))return
-  announceShare(error.message==='invalid_name'
-   ?'Введите имя до 24 символов. Подойдут буквы, цифры, пробелы, дефис, точка, подчёркивание и апостроф.'
-   :'Не удалось сохранить результат. Попробуйте ещё раз.')
+  if(error.message==='name_taken'){
+   announceShare('Это имя уже есть в топе. Введите другое имя.')
+  }else if(error.message==='invalid_name'){
+   announceShare('Введите имя до 24 символов. Подойдут буквы, цифры, пробелы, дефис, точка, подчёркивание и апостроф.')
+  }else{
+   announceShare('Не удалось сохранить результат. Попробуйте ещё раз.')
+  }
  }finally{
   if(isCurrent(result)){
    saveResult.disabled=false

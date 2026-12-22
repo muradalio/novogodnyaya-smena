@@ -17,7 +17,7 @@ button{color:inherit;border:0;cursor:pointer;font:inherit;transition:transform .
 button:hover{filter:brightness(1.09)}
 button:focus-visible{outline:3px solid white;outline-offset:4px}
 button:active,.down{transform:translateY(3px) scale(.96)}
-header button,.stats,.clock,#save{background:#12192edb;border:1px solid #fff4d939;box-shadow:0 4px 12px #08032044,inset 0 1px #ffffff18;backdrop-filter:blur(12px)}
+header button,.stats,.clock{background:#12192edb;border:1px solid #fff4d939;box-shadow:0 4px 12px #08032044,inset 0 1px #ffffff18;backdrop-filter:blur(12px)}
 header button{width:clamp(42px,6.6vh,60px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
 svg{width:25px;height:25px;fill:currentColor}
 #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
@@ -90,7 +90,6 @@ body[data-mode=end] #overlay>div{padding-block:clamp(12px,2.4vh,24px)}
 #share button,#share-link{display:inline-block;padding:.65em 1em;color:#4d210f;background:#ffda7e;border-radius:99px;text-decoration:none}
 #share button:disabled{opacity:.6;cursor:default}
 #share-status{display:block;margin-top:5px;font-size:.81em}
-#save{max-width:205px;border-radius:99px;padding:1em 1.4em}
 body:is([data-mode=end],[data-mode=paused]) footer{bottom:10%}
 #toast{position:absolute;bottom:19%;left:50%;transform:translateX(-50%);background:#201631ed;padding:9px 16px;border-radius:50px;white-space:nowrap;pointer-events:none}
 #failure{position:absolute;inset:0;display:grid;place-content:center;background:#171429;text-align:center;padding:20px}
@@ -118,7 +117,7 @@ a{color:#ffcc66}
  #keys button{height:clamp(65px,12vh,102px);padding:2px;font-size:12px}
  #keys img{height:min(15vw,8vh)}
  footer{gap:7px}
- #again,#save{font-size:14px;padding:0 13px;height:48px}
+ #again{font-size:14px;padding:0 13px;height:48px}
  #result{font-size:15px}
  #help{font-size:13px}
  #intro-actions .primary{font-size:clamp(16px,4.7vw,22px);padding-inline:clamp(13px,3.8vw,22px)}
@@ -133,7 +132,7 @@ a{color:#ffcc66}
  #bottom{gap:8px}
  #help{font-size:11px}
  i,small{display:none}
- .primary,#save{height:42px;padding:0 16px;font-size:16px}
+ .primary{height:42px;padding:0 16px;font-size:16px}
  #overlay>div{padding:2vh 6vw}
  #result{line-height:1.25;font-size:12px}
  h1,h2{margin:0;font-size:17px}
@@ -163,6 +162,6 @@ a{color:#ffcc66}
 <div id="share-links"><a id="share-link" target="_blank" rel="noopener" hidden>Открыть карточку</a><a id="leaderboard-link" href="/leaderboard">Топ игроков</a></div>
 <span id="share-status" role="status" hidden></span></div></div></div>
 <div id="toast" hidden></div>
-<footer><div id="keys" hidden></div><button class="primary" id="again" hidden>Ещё смену</button><button id="save" hidden>Скачать карточку с результатом</button></footer>
+<footer><div id="keys" hidden></div><button class="primary" id="again" hidden>Ещё смену</button></footer>
 <div id="failure" hidden>Для объёмной сцены нужен браузер с поддержкой WebGL.</div>
 </main><script>/* GAME */</script></body></html>
