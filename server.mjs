@@ -102,11 +102,12 @@ async function save(req, res) {
 
   const player = players.get(deviceId)
   const name = player?.name ?? requestedName
-  if (name.length > 24 || (name && (!/[\p{L}\p{N}]/u.test(name) || !/^[\p{L}\p{M}\p{N} ._'’\-]+$/u.test(name)))) {
+  if (!name) return json(res, 400, { error: 'name_required' })
+  if (name.length > 24 || !/[\p{L}\p{N}]/u.test(name) || !/^[\p{L}\p{M}\p{N} ._'’\-]+$/u.test(name)) {
     return json(res, 400, { error: 'invalid_name' })
   }
-  if (name && !deviceId) return json(res, 400, { error: 'device_required' })
-  if (!player && name) {
+  if (!deviceId) return json(res, 400, { error: 'device_required' })
+  if (!player) {
     const nameKey = leaderboardNameKey(name)
     if (rankedResults(records.values()).some(record => leaderboardNameKey(record.name) === nameKey)) {
       return json(res, 409, { error: 'name_taken' })
@@ -114,9 +115,7 @@ async function save(req, res) {
   }
 
   const record = {
-    id, score, count, best, mistakes,
-    ...(deviceId ? { deviceId } : {}),
-    ...(name ? { name } : {}),
+    id, score, count, best, mistakes, deviceId, name,
     version: 3, savedAt: new Date().toISOString()
   }
   appendFileSync(dataFile, JSON.stringify(record) + '\n', { encoding: 'utf8', mode: 0o600, flush: true })

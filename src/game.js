@@ -3,6 +3,9 @@ let mode='intro',t=0,origin,next,score,combo,count,best,totals,record=0
 let guests=[{lane:1,type:0,id:0},{lane:2,type:1,id:1}]
 let given,lastHit=-1,joke,until=0,mistakes=0
 const wrongProductPenalty=100
+const endTitle='Сеанс начался!'
+const scorePlural=new Intl.PluralRules('ru-RU')
+const scoreUnits={one:'очко',few:'очка',many:'очков',other:'очков'}
 try{record=Number(localStorage.kinobarCinemaBest)||0}catch{}
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const active=()=>guests.filter(a=>a.done===undefined)
@@ -107,7 +110,7 @@ function show(state){
  $('#again').hidden=play
  $('#again').textContent=end?'Ещё смену':'Продолжить'
  $('#share').hidden=true
- $('h1').textContent=end?'Сеанс начался!':'Пауза'
+ $('h1').textContent=end?endTitle:'Пауза'
  $('#result').innerHTML=end?'':'<p>Выберите товар внизу, чтобы отдать зрителю.<br>Первым заказ получит тот, кто ближе к стойке.</p><br>До 300 за скорость · 80 на последней трети пути · 30 при ожидании<br>−100 за ошибку<br>5 подряд — ×1,5 · 10 — ×2 · 20 — ×3'
  syncUI()
 }
@@ -129,12 +132,11 @@ function resultRank(count){
 }
 function finish(){
  t=60
- const rank=resultRank(count)
  record=Math.max(record,score)
  try{localStorage.kinobarCinemaBest=record}catch{}
  show('end')
- const popular=count?'Хит смены — '+names[totals.indexOf(Math.max(...totals))]:'Весь зал пришёл со своим'
- $('#result').innerHTML='<h2>'+rank+'</h2><b>'+score+' очков</b>Зрителей обслужено — '+count+'<br>'+popular+'<br>Лучшая серия — '+best+'<br>Личный рекорд — '+record
+ const unit=scoreUnits[scorePlural.select(score)]
+ $('#result').innerHTML='<h2>'+resultRank(count)+'</h2><p class="result-score"><b>'+score+'</b> '+unit+'</p><p class="result-record">Личный рекорд – '+record+'</p>'
  prepareSharing()
  tone(988,.6,0,.18,'sine');tone(1319,.85,.14,.15,'sine')
 }

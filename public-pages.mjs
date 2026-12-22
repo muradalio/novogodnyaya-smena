@@ -27,7 +27,8 @@ main{width:min(100%,1080px);margin:auto;padding:clamp(0px,3vw,26px) 0 32px}
 .content{position:relative;width:min(calc(100% - 28px),680px);margin:-48px auto 0;border:1px solid #ffcf783d;border-radius:24px;padding:clamp(18px,4vw,36px);text-align:center;background:linear-gradient(150deg,#38243c,#211629 66%);box-shadow:0 12px 45px #100a17a3}
 h1{font-size:clamp(24px,5vw,36px);letter-spacing:-.03em;line-height:1.13;margin:0 0 .45em}
 p{margin:.65em 0}
-.name{color:#ffcf80;font-size:1.12em;font-weight:650;overflow-wrap:anywhere}
+.game-name{color:#dac7cb;margin:0 0 8px}
+h1.player-name{color:#ffcf80;font-size:clamp(32px,7vw,56px);overflow-wrap:anywhere}
 .score{display:block;color:#ffdd85;font-size:clamp(50px,11vw,86px);font-weight:850;line-height:.98}
 .unit,.muted,dt{color:#dac7cb}
 .stats{display:flex;justify-content:center;gap:14px;margin:20px auto}
@@ -49,7 +50,7 @@ th{font-size:.77em;color:#e3cbcf}
 td:first-child{width:2.5ch;color:#ffd483;font-weight:800}
 td:nth-child(2){overflow-wrap:anywhere}
 th:nth-child(n+3),td:nth-child(n+3){text-align:right;padding-left:9px;white-space:nowrap}
-tbody tr:nth-child(-n+3) a{font-weight:800}
+tbody td:nth-child(2) a{font-size:clamp(17px,3.6vw,22px);font-weight:800}
 tr.own-rank{background:#ffcb7130}
 tr.own-rank td:first-child{box-shadow:inset 3px 0 #ffcb71;padding-left:9px}
 .rank-you{display:inline-block;font-size:.73em;font-weight:800;white-space:nowrap;margin-left:.25em;padding:1px 5px;border-radius:8px;color:#fff2d6;background:#65393c}
@@ -78,11 +79,13 @@ export function card(record) {
     description: 'Сыграй свою смену в кинобаре.',
     body: '<h1>Результат не найден</h1><nav><a href="/">Играть</a><a href="/leaderboard">Топ игроков</a></nav>'
   })
-  const title = 'Новогодняя смена · ' + number.format(record.score) + ' очков'
+  const title = [record.name, number.format(record.score) + ' очков', 'Новогодняя смена'].filter(Boolean).join(' · ')
   const description = 'Заказов выдано — ' + record.count + '. Лучшая серия — ' + record.best + '.'
-  const label = record.name ? '<p class="name">' + escape(record.name) + '</p>' : ''
+  const heading = record.name
+    ? '<p class="game-name">Новогодняя смена</p><h1 class="player-name">' + escape(record.name) + '</h1>'
+    : '<h1>Новогодняя смена</h1>'
   return page({ title, description, body: `
-    <h1>Новогодняя смена</h1>${label}
+    ${heading}
     <strong class="score">${number.format(record.score)}</strong><span class="unit">очков</span>
     <dl class="stats"><div><dt>Выдано заказов</dt><dd>${record.count}</dd></div><div><dt>Лучшая серия</dt><dd>${record.best}</dd></div></dl>
     <nav><button id="copy-result" type="button" hidden>Поделиться с друзьями</button>
@@ -142,7 +145,7 @@ export function leaderboard(top) {
     <td><a href="/result/${escape(record.id)}">${escape(record.name)}</a> <span class="rank-you" hidden><span aria-hidden="true">★</span> Вы</span></td>
     <td>${number.format(record.score)}</td><td>${record.count}</td><td>${record.best}</td></tr>`).join('')
   const table = top.length
-    ? `<table aria-label="Лучшие результаты"><thead><tr><th scope="col">№</th><th scope="col">Игрок</th><th scope="col">Очки</th><th scope="col">Заказы</th><th scope="col">Серия</th></tr></thead><tbody>${rows}</tbody></table>`
+    ? `<table aria-label="Лучшие результаты"><thead><tr><th scope="col">№</th><th scope="col">Ник</th><th scope="col">Очки</th><th scope="col">Заказы</th><th scope="col">Серия</th></tr></thead><tbody>${rows}</tbody></table>`
     : '<p class="muted">У таблицы пока нет участников. Сыграй смену и опубликуй результат с именем.</p>'
   const highlight = top.length ? `<script>
     async function highlightOwnRank(){

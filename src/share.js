@@ -3,7 +3,6 @@ const publishForm=$('#publish-form')
 const saveResult=$('#publish-result')
 const playerName=$('#player-name')
 const nameField=$('#name-field')
-const savedPlayer=$('#saved-player')
 const shareLink=$('#share-link')
 const shareStatus=$('#share-status')
 const sharingAvailable=['http:','https:'].includes(location.protocol)&&!!globalThis.crypto?.randomUUID
@@ -33,25 +32,29 @@ function isCurrent(result){
 }
 
 function showPlayer(){
- nameField.hidden=!deviceId||!!player
- savedPlayer.hidden=!player
- if(player)savedPlayer.textContent='Игрок в топе — '+player.name
+ nameField.hidden=playerName.disabled=!!player
+ $('h1').textContent=player?.name??endTitle
 }
 
 function prepareSharing(){
  shareBox.hidden=!sharingAvailable
  if(!sharingAvailable)return
- const result={id:crypto.randomUUID(),score,count,best,mistakes,deviceId}
- resultToPublish=result
+ publishForm.hidden=!deviceId
+ resultToPublish=undefined
  savedUrl=''
- saveResult.disabled=false
- saveResult.textContent='Поделиться результатом'
- playerName.disabled=false
  shareLink.hidden=true
  shareLink.removeAttribute('href')
  shareStatus.hidden=true
+ if(!deviceId){
+  announceShare('Разрешите сайту сохранять данные в браузере, чтобы опубликовать результат.')
+  return
+ }
+ const result={id:crypto.randomUUID(),score,count,best,mistakes,deviceId}
+ resultToPublish=result
+ saveResult.disabled=false
+ saveResult.textContent='Поделиться результатом'
  showPlayer()
- if(deviceId)checkRecord(result)
+ checkRecord(result)
 }
 
 async function checkRecord(result){
@@ -101,32 +104,45 @@ async function publish(result,copy){
   shareLink.hidden=false
   saveResult.textContent='Скопировать ссылку'
   if(copy)await copyResult(savedUrl,result)
-  else announceShare('Новый рекорд сохранён.')
+  else shareStatus.hidden=true
  }catch(error){
   if(!isCurrent(result))return
   if(error.message==='name_taken'){
-   announceShare('Это имя уже есть в топе. Введите другое имя.')
+   announceShare('Этот ник уже есть в топе. Введите другой ник.')
+  }else if(error.message==='name_required'){
+   announceShare('Введите ник для конкурса.')
   }else if(error.message==='invalid_name'){
-   announceShare('Введите имя до 24 символов. Подойдут буквы, цифры, пробелы, дефис, точка, подчёркивание и апостроф.')
+   announceShare('Введите ник до 24 символов. Подойдут буквы, цифры, пробелы, дефис, точка, подчёркивание и апостроф.')
   }else{
    announceShare('Не удалось сохранить результат. Попробуйте ещё раз.')
   }
  }finally{
   if(isCurrent(result)){
    saveResult.disabled=false
-   playerName.disabled=false
+   playerName.disabled=!!player
   }
  }
 }
 
+playerName.oninvalid=event=>{
+ event.preventDefault()
+ announceShare('Введите ник для конкурса.')
+ playerName.focus()
+}
+
 publishForm.onsubmit=event=>{
  event.preventDefault()
- if(saveResult.disabled)return
+ if(!resultToPublish||saveResult.disabled)return
  if(savedUrl){
   copyResult(savedUrl,resultToPublish)
   return
  }
- const name=deviceId?(player?.name??playerName.value.normalize('NFC').trim().replace(/\s+/g,' ')):''
+ const name=player?.name??playerName.value.normalize('NFC').trim().replace(/\s+/g,' ')
+ if(!name){
+  announceShare('Введите ник для конкурса.')
+  playerName.focus()
+  return
+ }
  if(resultToPublish.name!==undefined&&resultToPublish.name!==name){
   resultToPublish={...resultToPublish,id:crypto.randomUUID()}
  }

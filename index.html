@@ -66,28 +66,31 @@ i{position:absolute;top:9%;left:7%;font:inherit;font-size:.84em;border-radius:7p
 @keyframes shake{25%,75%{translate:-5px;filter:sepia(1) saturate(6)}50%{translate:5px}}
 #overlay{position:absolute;inset:0;background:#0a0922ba;backdrop-filter:blur(8px);display:grid;place-content:center;text-align:center;padding:0 4vw 10vh}
 #overlay>div{background:linear-gradient(#302544e8,#171429f5);border:1px solid #ffdb9955;border-radius:32px;padding:4vh 5vw;box-shadow:0 20px 70px #08041677}
-h1,h2{margin:0 0 .4em;letter-spacing:-.04em}
-h1{font-size:clamp(25px,5vh,58px);color:#ffda7e}
-h2{font-size:1.3em}
+h1{margin:0 0 .4em;letter-spacing:-.04em;font-size:clamp(25px,5vh,58px);color:#ffda7e}
 #result{line-height:1.6;font-size:clamp(14px,2.4vh,24px)}
-#result b{display:block;font-size:2em;color:#ffcf61}
 body[data-mode=end] #overlay{overflow:auto;align-content:safe center;padding:8px 4vw calc(10% + 63px)}
-body[data-mode=end] #overlay>div{padding-block:clamp(12px,2.4vh,24px)}
-#share form{display:flex;flex-direction:column;align-items:center;gap:7px}
-#share label{font-weight:550}
-#name-field label{display:block;margin-bottom:5px}
-#saved-player{margin:0;color:#ffcf80;overflow-wrap:anywhere}
-#player-name{width:min(100%,240px);padding:7px 10px;min-height:36px;font:inherit;color:#fff4db;background:#191325;border:1px solid #ffc96e66;border-radius:10px;user-select:text}
-#leaderboard-link{display:inline-block;font-size:clamp(12px,1.9vh,16px);text-underline-offset:3px}
-#share-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 13px;margin-top:8px}
+body[data-mode=end] #overlay>div{width:min(94vw,460px);padding:clamp(14px,3.5vh,30px) clamp(12px,4vw,27px);background:#271f34}
+body[data-mode=end] h1{margin:0 0 clamp(12px,3.4vh,24px);font-size:clamp(28px,min(9.8vw,7.8vh),44px);line-height:1.06;overflow-wrap:anywhere}
+#result h2{margin:0;font-size:clamp(19px,min(7.2vw,5.7vh),32px);line-height:1.12;letter-spacing:-.03em}
+#result .result-score{margin:.12em 0;line-height:1.11;color:#ffda7e;font-size:clamp(30px,min(11.6vw,9vh),52px);font-weight:800}
+.result-score b{font-weight:950}
+#result .result-record{font-size:clamp(14px,3.4vh,18px);font-weight:600}
+#share form{display:flex;flex-direction:column;align-items:center;gap:6px}
+#name-field label{display:block;margin-bottom:4px}
+#player-name{width:min(100%,210px);padding:6px 10px;min-height:34px;font:inherit;color:#fff4db;background:#191325;border:1px solid #ffda7e;border-radius:10px;user-select:text}
+#contest-callout{margin-top:clamp(14px,3.7vh,25px)}
+#contest-callout h2{margin:0 0 .25em;color:#ffda7e;font-size:clamp(22px,min(7.5vw,5.7vh),33px);line-height:1.07;letter-spacing:-.035em}
+#contest-callout p{font-size:clamp(14px,4.1vw,18px)}
+#share-links a{text-underline-offset:3px}
+#share-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 13px;margin-top:clamp(12px,3.5vh,26px)}
 #intro-actions{display:flex;justify-content:center;align-items:center;gap:clamp(8px,2vw,18px)}
 #intro-actions .primary{white-space:nowrap}
 #intro-top{display:inline-flex;align-items:center;justify-content:center;border:1px solid #ffc96eaa;background:linear-gradient(#493347,#2b1d32);box-shadow:inset 0 2px #ffffff18,0 5px #1a1025,0 10px 24px #29031277;color:#ffe4a8;text-decoration:none}
 #intro-top:hover{filter:brightness(1.13)}
 #intro-top:active{transform:translateY(3px) scale(.96)}
 #intro-top:focus-visible{outline:2px solid #fff3d4;outline-offset:3px}
-#share{margin-top:10px;font-size:clamp(12px,1.9vh,16px)}
-#share button,#share-link{display:inline-block;padding:.65em 1em;color:#4d210f;background:#ffda7e;border-radius:99px;text-decoration:none}
+#share{margin-top:clamp(14px,4.6vh,30px);font-size:clamp(13px,2.7vh,16px)}
+#share button{padding:.7em 1.15em;color:#4d210f;background:#ffda7e;border-radius:99px}
 #share button:disabled{opacity:.6;cursor:default}
 #share-status{display:block;margin-top:5px;font-size:.81em}
 body:is([data-mode=end],[data-mode=paused]) footer{bottom:10%}
@@ -135,7 +138,15 @@ a{color:#ffcc66}
  .primary{height:42px;padding:0 16px;font-size:16px}
  #overlay>div{padding:2vh 6vw}
  #result{line-height:1.25;font-size:12px}
- h1,h2{margin:0;font-size:17px}
+ h1{margin:0;font-size:17px}
+ body[data-mode=end] #overlay>div{padding-block:10px}
+ body[data-mode=end] h1{margin-bottom:6px;font-size:28px}
+ #result .result-score{font-size:32px}
+ #share,#contest-callout,#share-links{margin-top:8px}
+ #share form{gap:5px}
+ #share button{padding-block:.45em}
+ #contest-callout h2{margin-bottom:.15em}
+ #contest-callout p{font-size:14px}
  body:is([data-mode=end],[data-mode=paused]) footer{bottom:4%}
  body[data-mode=end] #overlay{padding-bottom:calc(4% + 49px)}
 }
@@ -155,12 +166,13 @@ a{color:#ffcc66}
 <div id="share" hidden>
 <form id="publish-form">
 <div id="name-field"><label for="player-name">Имя или ник для топа</label>
-<input id="player-name" name="name" maxlength="24" autocomplete="nickname" placeholder="По желанию"></div>
-<p id="saved-player" hidden></p>
+<input id="player-name" name="name" maxlength="24" autocomplete="nickname" required></div>
 <button type="submit" id="publish-result">Поделиться результатом</button>
 </form>
+<span id="share-status" role="status" hidden></span>
+<section id="contest-callout" aria-labelledby="contest-title"><h2 id="contest-title">Сделай скриншот</h2><p>И участвуй в розыгрыше Киноплана</p></section>
 <div id="share-links"><a id="share-link" target="_blank" rel="noopener" hidden>Открыть карточку</a><a id="leaderboard-link" href="/leaderboard">Топ игроков</a></div>
-<span id="share-status" role="status" hidden></span></div></div></div>
+</div></div></div>
 <div id="toast" hidden></div>
 <footer><div id="keys" hidden></div><button class="primary" id="again" hidden>Ещё смену</button></footer>
 <div id="failure" hidden>Для объёмной сцены нужен браузер с поддержкой WebGL.</div>
@@ -1061,6 +1073,9 @@ let mode='intro',t=0,origin,next,score,combo,count,best,totals,record=0
 let guests=[{lane:1,type:0,id:0},{lane:2,type:1,id:1}]
 let given,lastHit=-1,joke,until=0,mistakes=0
 const wrongProductPenalty=100
+const endTitle='Сеанс начался!'
+const scorePlural=new Intl.PluralRules('ru-RU')
+const scoreUnits={one:'очко',few:'очка',many:'очков',other:'очков'}
 try{record=Number(localStorage.kinobarCinemaBest)||0}catch{}
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const active=()=>guests.filter(a=>a.done===undefined)
@@ -1165,7 +1180,7 @@ function show(state){
  $('#again').hidden=play
  $('#again').textContent=end?'Ещё смену':'Продолжить'
  $('#share').hidden=true
- $('h1').textContent=end?'Сеанс начался!':'Пауза'
+ $('h1').textContent=end?endTitle:'Пауза'
  $('#result').innerHTML=end?'':'<p>Выберите товар внизу, чтобы отдать зрителю.<br>Первым заказ получит тот, кто ближе к стойке.</p><br>До 300 за скорость · 80 на последней трети пути · 30 при ожидании<br>−100 за ошибку<br>5 подряд — ×1,5 · 10 — ×2 · 20 — ×3'
  syncUI()
 }
@@ -1187,12 +1202,11 @@ function resultRank(count){
 }
 function finish(){
  t=60
- const rank=resultRank(count)
  record=Math.max(record,score)
  try{localStorage.kinobarCinemaBest=record}catch{}
  show('end')
- const popular=count?'Хит смены — '+names[totals.indexOf(Math.max(...totals))]:'Весь зал пришёл со своим'
- $('#result').innerHTML='<h2>'+rank+'</h2><b>'+score+' очков</b>Зрителей обслужено — '+count+'<br>'+popular+'<br>Лучшая серия — '+best+'<br>Личный рекорд — '+record
+ const unit=scoreUnits[scorePlural.select(score)]
+ $('#result').innerHTML='<h2>'+resultRank(count)+'</h2><p class="result-score"><b>'+score+'</b> '+unit+'</p><p class="result-record">Личный рекорд – '+record+'</p>'
  prepareSharing()
  tone(988,.6,0,.18,'sine');tone(1319,.85,.14,.15,'sine')
 }
@@ -1288,7 +1302,6 @@ const publishForm=$('#publish-form')
 const saveResult=$('#publish-result')
 const playerName=$('#player-name')
 const nameField=$('#name-field')
-const savedPlayer=$('#saved-player')
 const shareLink=$('#share-link')
 const shareStatus=$('#share-status')
 const sharingAvailable=['http:','https:'].includes(location.protocol)&&!!globalThis.crypto?.randomUUID
@@ -1318,25 +1331,29 @@ function isCurrent(result){
 }
 
 function showPlayer(){
- nameField.hidden=!deviceId||!!player
- savedPlayer.hidden=!player
- if(player)savedPlayer.textContent='Игрок в топе — '+player.name
+ nameField.hidden=playerName.disabled=!!player
+ $('h1').textContent=player?.name??endTitle
 }
 
 function prepareSharing(){
  shareBox.hidden=!sharingAvailable
  if(!sharingAvailable)return
- const result={id:crypto.randomUUID(),score,count,best,mistakes,deviceId}
- resultToPublish=result
+ publishForm.hidden=!deviceId
+ resultToPublish=undefined
  savedUrl=''
- saveResult.disabled=false
- saveResult.textContent='Поделиться результатом'
- playerName.disabled=false
  shareLink.hidden=true
  shareLink.removeAttribute('href')
  shareStatus.hidden=true
+ if(!deviceId){
+  announceShare('Разрешите сайту сохранять данные в браузере, чтобы опубликовать результат.')
+  return
+ }
+ const result={id:crypto.randomUUID(),score,count,best,mistakes,deviceId}
+ resultToPublish=result
+ saveResult.disabled=false
+ saveResult.textContent='Поделиться результатом'
  showPlayer()
- if(deviceId)checkRecord(result)
+ checkRecord(result)
 }
 
 async function checkRecord(result){
@@ -1386,32 +1403,45 @@ async function publish(result,copy){
   shareLink.hidden=false
   saveResult.textContent='Скопировать ссылку'
   if(copy)await copyResult(savedUrl,result)
-  else announceShare('Новый рекорд сохранён.')
+  else shareStatus.hidden=true
  }catch(error){
   if(!isCurrent(result))return
   if(error.message==='name_taken'){
-   announceShare('Это имя уже есть в топе. Введите другое имя.')
+   announceShare('Этот ник уже есть в топе. Введите другой ник.')
+  }else if(error.message==='name_required'){
+   announceShare('Введите ник для конкурса.')
   }else if(error.message==='invalid_name'){
-   announceShare('Введите имя до 24 символов. Подойдут буквы, цифры, пробелы, дефис, точка, подчёркивание и апостроф.')
+   announceShare('Введите ник до 24 символов. Подойдут буквы, цифры, пробелы, дефис, точка, подчёркивание и апостроф.')
   }else{
    announceShare('Не удалось сохранить результат. Попробуйте ещё раз.')
   }
  }finally{
   if(isCurrent(result)){
    saveResult.disabled=false
-   playerName.disabled=false
+   playerName.disabled=!!player
   }
  }
 }
 
+playerName.oninvalid=event=>{
+ event.preventDefault()
+ announceShare('Введите ник для конкурса.')
+ playerName.focus()
+}
+
 publishForm.onsubmit=event=>{
  event.preventDefault()
- if(saveResult.disabled)return
+ if(!resultToPublish||saveResult.disabled)return
  if(savedUrl){
   copyResult(savedUrl,resultToPublish)
   return
  }
- const name=deviceId?(player?.name??playerName.value.normalize('NFC').trim().replace(/\s+/g,' ')):''
+ const name=player?.name??playerName.value.normalize('NFC').trim().replace(/\s+/g,' ')
+ if(!name){
+  announceShare('Введите ник для конкурса.')
+  playerName.focus()
+  return
+ }
  if(resultToPublish.name!==undefined&&resultToPublish.name!==name){
   resultToPublish={...resultToPublish,id:crypto.randomUUID()}
  }
