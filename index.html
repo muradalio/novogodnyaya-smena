@@ -1077,20 +1077,31 @@ function nextViewer(){
 const arrivalsEnd=58
 const firstInterval=1.8
 const midShift=30
-const midInterval=1.23
-const finalInterval=.45
+const preRushInterval=1.23
+const rushInterval=.8
+const peakRushTime=50
+const finalInterval=.3
+
+function rushProgress(time){
+ return Math.min(1,(time-midShift)/(peakRushTime-midShift))
+}
 
 function arrivalInterval(time){
- if(time<midShift)return firstInterval+(midInterval-firstInterval)*(time/midShift)
- const progress=Math.min(1,(time-midShift)/(arrivalsEnd-midShift))
- return midInterval+(finalInterval-midInterval)*progress
+ if(time<midShift)return firstInterval+(preRushInterval-firstInterval)*(time/midShift)
+ return rushInterval+(finalInterval-rushInterval)*rushProgress(time)
+}
+
+function walkTime(time){
+ if(time<15)return 7
+ if(time<midShift)return 5.5
+ return 3.5+(2.2-3.5)*rushProgress(time)
 }
 
 function spawn(exclude){
  const lane=pick([0,1,2,3].filter(i=>!active().some(a=>a.lane===i)))
  if(lane===undefined)return
  guests.push({lane,type:pick([0,1,2,3].filter(i=>i!==exclude)),id:nextViewer(),born:t,
- speed:t<15?7:t<35?5.5:t<50?4.5:3.5})
+ speed:walkTime(t)})
 }
 let audio,on=true,note=0,beat=0
 function resumeAudio(){
@@ -1129,10 +1140,11 @@ $('#sound').onclick=()=>{
 }
 function music(){
  if(!on||audio?.state!=='running'||t<beat)return
+ const interval=t<midShift?.23:t<48?.17:.12
  const melody=[523,659,784,0,880,784,659,0,587,698,880,784,659,0,392,0,440,523,659,880,784,659,587,0,494,587,698,587,523,0,392,0]
- if(melody[note])tone(melody[note],.22,0,.016)
+ if(melody[note])tone(melody[note],Math.min(.22,interval),0,.016)
  if(note%4===0)tone([131,165,147,196,110,165,196,131][note/4],.42,0,.05,'triangle')
- note=(note+1)%melody.length;beat=t+(t>=50?.16:.23)
+ note=(note+1)%melody.length;beat=t+interval
 }
 function multiplier(n){
  return n>=20?3:n>=10?2:n>=5?1.5:1

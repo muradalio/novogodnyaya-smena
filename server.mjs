@@ -78,7 +78,7 @@ async function save(req, res) {
     return json(res, 400, { error: 'bad_json' })
   }
   const mistakes = data?.mistakes ?? 0
-  if (!data || !validId(data.id) || !integer(data.count, 0, 64) ||
+  if (!data || !validId(data.id) || !integer(data.count, 0, 100) ||
       !integer(data.best, data.count ? 1 : 0, data.count) || !integer(mistakes, 0, 36000) ||
       !Number.isInteger(data.score) || data.score % 5 ||
       !integer(data.score + wrongProductPenalty * mistakes, 30 * data.count, 900 * data.count)) {
