@@ -50,7 +50,7 @@ th{font-size:.77em;color:#e3cbcf}
 td:first-child{width:2.5ch;color:#ffd483;font-weight:800}
 td:nth-child(2){overflow-wrap:anywhere}
 th:nth-child(n+3),td:nth-child(n+3){text-align:right;padding-left:9px;white-space:nowrap}
-tbody td:nth-child(2) a{font-size:clamp(17px,3.6vw,22px);font-weight:800}
+.rank-name{font-size:clamp(17px,3.6vw,22px);font-weight:800}
 tr.own-rank{background:#ffcb7130}
 tr.own-rank td:first-child{box-shadow:inset 3px 0 #ffcb71;padding-left:9px}
 .rank-you{display:inline-block;font-size:.73em;font-weight:800;white-space:nowrap;margin-left:.25em;padding:1px 5px;border-radius:8px;color:#fff2d6;background:#65393c}
@@ -137,12 +137,12 @@ export function rankedResults(records) {
     const previous = bestByName.get(nameKey)
     if (!previous || compare(record, previous) < 0) bestByName.set(nameKey, record)
   }
-  return [...bestByName.values()].sort(compare).slice(0, 20)
+  return [...bestByName.values()].sort(compare)
 }
 
 export function leaderboard(top) {
   const rows = top.map((record, i) => `<tr><td>${i + 1}</td>
-    <td><a href="/result/${escape(record.id)}">${escape(record.name)}</a> <span class="rank-you" hidden><span aria-hidden="true">★</span> Вы</span></td>
+    <td><span class="rank-name">${escape(record.name)}</span> <span class="rank-you" hidden><span aria-hidden="true">★</span> Вы</span></td>
     <td>${number.format(record.score)}</td><td>${record.count}</td><td>${record.best}</td></tr>`).join('')
   const table = top.length
     ? `<table aria-label="Лучшие результаты"><thead><tr><th scope="col">№</th><th scope="col">Ник</th><th scope="col">Очки</th><th scope="col">Заказы</th><th scope="col">Серия</th></tr></thead><tbody>${rows}</tbody></table>`
@@ -154,11 +154,16 @@ export function leaderboard(top) {
         if(!id)return
         const response=await fetch('/leaderboard/me',{headers:{'X-Player-Id':id}})
         if(!response.ok)return
-        const {resultId}=await response.json()
+        const {resultId,name}=await response.json()
         if(!resultId)return
-        const link=[...document.querySelectorAll('tbody a')].find(a=>a.pathname==='/result/'+resultId)
-        if(!link)return
-        const row=link.closest('tr')
+        const rankName=[...document.querySelectorAll('.rank-name')].find(item=>item.textContent===name)
+        if(!rankName)return
+        const row=rankName.closest('tr')
+        const link=document.createElement('a')
+        link.className='rank-name'
+        link.href='/result/'+encodeURIComponent(resultId)
+        link.textContent=rankName.textContent
+        rankName.replaceWith(link)
         row.classList.add('own-rank')
         row.querySelector('.rank-you').hidden=false
       }catch{}

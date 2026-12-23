@@ -143,7 +143,7 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
         const record = validId(deviceId) && players.has(deviceId)
           ? rankedResults(records.values()).find(item => item.deviceId === deviceId)
           : undefined
-        return json(res, 200, { resultId: record?.id ?? null })
+        return json(res, 200, record ? { resultId: record.id, name: record.name } : { resultId: null })
       }
       if (path === base + 'leaderboard') return send(res, 200, 'text/html; charset=utf-8', leaderboard(rankedResults(records.values())))
       if (path.startsWith(base + 'result/')) {
