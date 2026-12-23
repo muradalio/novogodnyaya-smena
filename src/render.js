@@ -25,7 +25,7 @@ function badge(x,y,size,a,elapsed){
  const ctx=pen
  ctx.save();ctx.translate(x,y)
  if(a.done!==undefined){
- const fade=Math.min(1,(t-a.done)/.7)
+ const fade=Math.min(1,(t-a.done)/guestFeedbackTime)
  ctx.globalAlpha=1-fade*fade
  ctx.translate(0,-fade*H*.056)
  ctx.textAlign='center';ctx.shadowColor='#220b22';ctx.shadowBlur=6
@@ -71,13 +71,14 @@ function draw(){
  models.forEach(p=>p.root.visible=false)
  const badges=[]
  parcels.forEach(obj=>obj.visible=false)
- for(const a of guests){
+ const startZ=zAt(Math.max(.435,Math.min(.526,.256+unit*.293)))
+ const pathLength=zAt(.71)-startZ
+ const positions=intro?guests.map(a=>[a,0]):lanePositions(t)
+ for(const [a,position] of positions){
  const elapsed=t-a.born,age=t-a.done,done=a.done!==undefined
  const p=intro?0:approach(a,a.done??t)
- const end=.71,start=Math.max(.4,Math.min(.526,.256+unit*.293))
- const z=intro?zAt(a.lane===1?.658:.699):zAt(start)+(zAt(end)-zAt(start))*lanePosition(a,a.done??t)
- const side=[0,-1,1][a.slot]
- const x=intro?(a.lane===1?-1:1)*Math.min(1.74,widthAt(.71)*.195):rail*(a.lane-1.5+side*.17)/2
+ const z=intro?zAt(a.lane===1?.658:.699):startZ+pathLength*position
+ const x=intro?(a.lane===1?-1:1)*Math.min(1.74,widthAt(.71)*.195):rail*(a.lane-1.5)/2
  const person=cast[a.id]
  const scale=(intro?Math.min(compact?.67:.805,widthAt(.72)*.184):unit)*(person.size||1)
  if(!models.has(a.id))models.set(a.id,actor(person))
@@ -85,7 +86,7 @@ function draw(){
  const obj=actor3.root
  const waiting=intro?0:Math.min(1,Math.max(0,elapsed-a.speed)*3)
  const gait=intro||done?0:Math.min(1,(1-p)*a.speed*5)
- const phase=intro?0:elapsed*Math.min(2.08,(zAt(end)-zAt(start))/(.64*scale*a.speed))
+ const phase=intro?0:elapsed*Math.min(2.08,pathLength/(.64*scale*a.speed))
  const reach=a.ok?Math.min(1,age*5):0
  obj.position.set(x,0,z);obj.rotation.y=-x*(.105-.079*gait)
  obj.scale.setScalar(scale)
@@ -99,7 +100,7 @@ function draw(){
  const anchor=intro?center:W*.5+(a.lane-1.5)*colWidth
  badges.push([anchor,by,size,a,elapsed])
  if(a.ok)handOver(a,x,z,scale,age)
- obj.visible=!done||age<.53
+ obj.visible=!done||age<guestExitTime
  if(done){
  const k=Math.max(0,Math.min(1,(age-(a.ok?.25:0))/.28))
  obj.rotation.y+=k*(x<0?-1:1)*1.25

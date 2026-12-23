@@ -1,6 +1,6 @@
 const keys=$('#keys')
 let mode='intro',t=0,origin,next,score,combo,count,best,totals,record=0
-let guests=[{lane:1,slot:0,type:0,id:0},{lane:2,slot:0,type:1,id:1}]
+let guests=[{lane:1,type:0,id:0},{lane:2,type:1,id:1}]
 let given,lastHit=-1,joke,until=0,mistakes=0
 const wrongProductPenalty=100
 const endTitle='Сеанс начался!'
@@ -8,7 +8,7 @@ const scorePlural=new Intl.PluralRules('ru-RU')
 const scoreUnits={one:'очко',few:'очка',many:'очков',other:'очков'}
 try{record=Number(localStorage.kinobarCinemaBest)||0}catch{}
 const pick=list=>list[Math.floor(Math.random()*list.length)]
-const active=()=>guests.filter(a=>a.done===undefined)
+const active=()=>guests.filter(a=>a.done===undefined&&a.born<=t)
 const recent=[]
 function nextViewer(){
  // Leave people who are still walking out in the exclusion list.
@@ -25,8 +25,11 @@ const firstInterval=1.8
 const finalInterval=.18
 const deliveryInterval=.22
 const lanes=[0,1,2,3]
-const laneSlots=[0,1,2]
-const slotSpacing=.22
+const laneCapacity=3
+const entryDelay=.14
+const guestSpacing=.36
+const guestExitTime=.53
+const guestFeedbackTime=.7
 
 function rushProgress(time){
  return Math.min(1,Math.max(0,(time-accelerationStart)/(arrivalsEnd-accelerationStart)))
@@ -44,29 +47,42 @@ function approach(a,time){
  return Math.min(1,(time-a.born)/a.speed)
 }
 
-function lanePosition(a,time){
- return approach(a,time)-a.slot*slotSpacing
+function lanePositions(time){
+ const positions=new Map(),limits=lanes.map(()=>1)
+ // Guests enter each lane in birth order. Leave room behind anyone still in view.
+ for(const a of guests){
+  if(a.born>time)continue
+  const age=time-a.done
+  if(age>=guestFeedbackTime)continue
+  const limit=limits[a.lane]
+  const position=a.exitPosition??Math.min(approach(a,time),limit)
+  positions.set(a,position)
+  const gap=position-guestSpacing
+  const release=age>guestExitTime?(age-guestExitTime)/(guestFeedbackTime-guestExitTime):0
+  limits[a.lane]=Math.min(limit,gap+(1-gap)*release)
+ }
+ return positions
 }
 
 function spawn(size,exclude){
  const vacancies=cast.length-guests.length
  if(!vacancies)return
  size=Math.min(size,vacancies)
- const queue=active()
  const open=lanes.map(lane=>({
-  lane,slots:laneSlots.filter(slot=>!queue.some(a=>a.lane===lane&&a.slot===slot))
+  lane,queue:guests.filter(a=>a.lane===lane)
  }))
- const mostFree=Math.max(...open.map(({slots})=>slots.length))
- if(t<=accelerationStart&&mostFree<laneSlots.length)return
- size=Math.min(size,mostFree)
+ const shortest=Math.min(...open.map(({queue})=>queue.length))
+ if(t<=accelerationStart&&shortest>0)return
+ size=Math.min(size,laneCapacity-shortest)
  if(!size)return
- const {lane,slots}=pick(open.filter(({slots})=>slots.length===mostFree))
+ const {lane,queue}=pick(open.filter(({queue})=>queue.length===shortest))
  const products=[0,1,2,3].filter(type=>type!==exclude)
  const speed=walkTime(t)
- for(const slot of slots.slice(0,size)){
+ let born=Math.max(t,(queue.at(-1)?.born??-Infinity)+entryDelay)
+ for(let i=0;i<size&&born<arrivalsEnd;i++,born+=entryDelay){
   const type=pick(products)
   products.splice(products.indexOf(type),1)
-  guests.push({lane,slot,type,id:nextViewer(),born:t,speed})
+  guests.push({lane,type,id:nextViewer(),born,speed})
  }
 }
 let audio,on=true,note=0,beat=0
@@ -163,17 +179,21 @@ function finish(){
 }
 function say(text){joke=text;until=t+3}
 function expire(){
- for(const a of active())if(t>=a.born+a.speed+2){
- a.done=a.born+a.speed+2;combo=0;stats()
+ const deadline=a=>a.born+a.speed+2
+ const leaving=active().filter(a=>t>=deadline(a)).sort((a,b)=>deadline(a)-deadline(b))
+ for(const a of leaving){
+  const done=deadline(a)
+  a.exitPosition=lanePositions(done).get(a)
+  a.done=done;combo=0;stats()
  }
- guests=guests.filter(a=>a.done===undefined||t-a.done<.7)
+ guests=guests.filter(a=>a.done===undefined||t-a.done<guestFeedbackTime)
 }
 function update(){
  const now=(performance.now()-origin)/1000
  if(t<50&&now>=50){joke='Спокойно, там ещё трейлеры!';until=53}
  while(next<arrivalsEnd&&next<=now){
  t=next;expire()
- const size=Math.min(laneSlots.length,1+Math.floor(2.5*rushProgress(t)**1.5+Math.random()))
+ const size=Math.min(laneCapacity,1+Math.floor(2.5*rushProgress(t)**1.5+Math.random()))
  spawn(size)
  next+=arrivalInterval(t)
  }
@@ -212,7 +232,8 @@ function serve(i){
  if(mode!=='play')return
  const queue=active()
  if(!queue.length||!canServe())return
- const a=queue.filter(a=>a.type===i).sort((a,b)=>lanePosition(b,t)-lanePosition(a,t)||a.lane-b.lane)[0]
+ const positions=lanePositions(t)
+ const a=queue.filter(a=>a.type===i).sort((a,b)=>positions.get(b)-positions.get(a)||a.lane-b.lane)[0]
  const btn=buttons[i]
  btn.className='';void btn.offsetWidth
  btn.className=a?'down':'bad'
@@ -229,6 +250,7 @@ function serve(i){
  }
  else{
  count++;combo++;totals[i]++;best=Math.max(best,combo)
+ a.exitPosition=positions.get(a)
  a.done=lastHit=t;a.ok=true;given=i
  const [base,rating]=reaction(t-a.born,a.speed)
  a.rating=rating
