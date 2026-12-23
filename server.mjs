@@ -11,6 +11,8 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 const records = new Map()
 const players = new Map()
 const wrongProductPenalty = 100
+// Upper bound from the arrival schedule and the largest group at each wave.
+const maxOrdersPerShift = 226
 const page = readFileSync(resolve(root, 'index.html'))
 const kinoplanLogo = readFileSync(resolve(root, 'src/kinoplan-logo.svg'))
 const images = new Map([
@@ -78,7 +80,7 @@ async function save(req, res) {
     return json(res, 400, { error: 'bad_json' })
   }
   const mistakes = data?.mistakes ?? 0
-  if (!data || !validId(data.id) || !integer(data.count, 0, 100) ||
+  if (!data || !validId(data.id) || !integer(data.count, 0, maxOrdersPerShift) ||
       !integer(data.best, data.count ? 1 : 0, data.count) || !integer(mistakes, 0, 36000) ||
       !Number.isInteger(data.score) || data.score % 5 ||
       !integer(data.score + wrongProductPenalty * mistakes, 30 * data.count, 900 * data.count)) {

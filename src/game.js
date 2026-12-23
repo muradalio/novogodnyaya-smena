@@ -1,6 +1,6 @@
 const keys=$('#keys')
 let mode='intro',t=0,origin,next,score,combo,count,best,totals,record=0
-let guests=[{lane:1,type:0,id:0},{lane:2,type:1,id:1}]
+let guests=[{lane:1,slot:0,type:0,id:0},{lane:2,slot:0,type:1,id:1}]
 let given,lastHit=-1,joke,until=0,mistakes=0
 const wrongProductPenalty=100
 const endTitle='Сеанс начался!'
@@ -20,33 +20,54 @@ function nextViewer(){
  return id
 }
 const arrivalsEnd=58
+const accelerationStart=12
 const firstInterval=1.8
-const midShift=30
-const preRushInterval=1.23
-const rushInterval=.8
-const peakRushTime=50
-const finalInterval=.3
+const finalInterval=.18
+const deliveryInterval=.22
+const lanes=[0,1,2,3]
+const laneSlots=[0,1,2]
+const slotSpacing=.22
 
 function rushProgress(time){
- return Math.min(1,(time-midShift)/(peakRushTime-midShift))
+ return Math.min(1,Math.max(0,(time-accelerationStart)/(arrivalsEnd-accelerationStart)))
 }
 
 function arrivalInterval(time){
- if(time<midShift)return firstInterval+(preRushInterval-firstInterval)*(time/midShift)
- return rushInterval+(finalInterval-rushInterval)*rushProgress(time)
+ return firstInterval*(finalInterval/firstInterval)**(rushProgress(time)**1.65)
 }
 
 function walkTime(time){
- if(time<15)return 7
- if(time<midShift)return 5.5
- return 3.5+(2.2-3.5)*rushProgress(time)
+ return 7-6.5*rushProgress(time)**1.1
 }
 
-function spawn(exclude){
- const lane=pick([0,1,2,3].filter(i=>!active().some(a=>a.lane===i)))
- if(lane===undefined)return
- guests.push({lane,type:pick([0,1,2,3].filter(i=>i!==exclude)),id:nextViewer(),born:t,
- speed:walkTime(t)})
+function approach(a,time){
+ return Math.min(1,(time-a.born)/a.speed)
+}
+
+function lanePosition(a,time){
+ return approach(a,time)-a.slot*slotSpacing
+}
+
+function spawn(size,exclude){
+ const vacancies=cast.length-guests.length
+ if(!vacancies)return
+ size=Math.min(size,vacancies)
+ const queue=active()
+ const open=lanes.map(lane=>({
+  lane,slots:laneSlots.filter(slot=>!queue.some(a=>a.lane===lane&&a.slot===slot))
+ }))
+ const mostFree=Math.max(...open.map(({slots})=>slots.length))
+ if(t<=accelerationStart&&mostFree<laneSlots.length)return
+ size=Math.min(size,mostFree)
+ if(!size)return
+ const {lane,slots}=pick(open.filter(({slots})=>slots.length===mostFree))
+ const products=[0,1,2,3].filter(type=>type!==exclude)
+ const speed=walkTime(t)
+ for(const slot of slots.slice(0,size)){
+  const type=pick(products)
+  products.splice(products.indexOf(type),1)
+  guests.push({lane,slot,type,id:nextViewer(),born:t,speed})
+ }
 }
 let audio,on=true,note=0,beat=0
 function resumeAudio(){
@@ -85,7 +106,7 @@ $('#sound').onclick=()=>{
 }
 function music(){
  if(!on||audio?.state!=='running'||t<beat)return
- const interval=t<midShift?.23:t<48?.17:.12
+ const interval=.23-.11*rushProgress(t)**1.2
  const melody=[523,659,784,0,880,784,659,0,587,698,880,784,659,0,392,0,440,523,659,880,784,659,587,0,494,587,698,587,523,0,392,0]
  if(melody[note])tone(melody[note],Math.min(.22,interval),0,.016)
  if(note%4===0)tone([131,165,147,196,110,165,196,131][note/4],.42,0,.05,'triangle')
@@ -119,7 +140,7 @@ function start(){
  t=score=combo=count=best=note=beat=until=mistakes=0
  $('#score-penalty').classList.remove('show')
  lastHit=-1;next=arrivalInterval(0);totals=[0,0,0,0];guests=[]
- spawn();spawn(guests[0].type)
+ spawn(1);spawn(1,guests[0].type)
  stats();show('play')
  draw()
  origin=performance.now()
@@ -151,12 +172,17 @@ function update(){
  const now=(performance.now()-origin)/1000
  if(t<50&&now>=50){joke='Спокойно, там ещё трейлеры!';until=53}
  while(next<arrivalsEnd&&next<=now){
- t=next;expire();spawn()
+ t=next;expire()
+ const size=Math.min(laneSlots.length,1+Math.floor(2.5*rushProgress(t)**1.5+Math.random()))
+ spawn(size)
  next+=arrivalInterval(t)
  }
  t=Math.min(now,60)
  if(t>=60){finish();return}
  expire();music()
+}
+function canServe(){
+ return lastHit<0||t>=lastHit+deliveryInterval
 }
 function toggle(){
  if(mode==='play'){
@@ -183,9 +209,10 @@ function serve(i){
  if(mode!=='play')return
  if(on&&audio?.state!=='running')resumeAudio()
  update()
- if(mode!=='play'||!active().length)return
- const progress=a=>Math.min(1,(t-a.born)/a.speed)
- const a=active().filter(a=>a.type===i).sort((a,b)=>progress(b)-progress(a)||a.lane-b.lane)[0]
+ if(mode!=='play')return
+ const queue=active()
+ if(!queue.length||!canServe())return
+ const a=queue.filter(a=>a.type===i).sort((a,b)=>lanePosition(b,t)-lanePosition(a,t)||a.lane-b.lane)[0]
  const btn=buttons[i]
  btn.className='';void btn.offsetWidth
  btn.className=a?'down':'bad'

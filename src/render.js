@@ -5,6 +5,7 @@ function syncUI(){
  const left=Math.ceil(300-5*t),label='0'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
  if(label!==lastTime){clock.querySelector('b').textContent=label;lastTime=label}
  clock.classList.toggle('urgent',t>=50)
+ keys.classList.toggle('serving',mode==='play'&&!canServe())
  const toast=$('#toast')
  toast.hidden=mode!=='play'||t>=until
  if(!toast.hidden&&toast.textContent!==joke)toast.textContent=joke
@@ -49,6 +50,20 @@ function badge(x,y,size,a,elapsed){
  }}
  ctx.restore()
 }
+function drawOrders(badges){
+ for(const args of badges)if(args[3].done!==undefined)badge(...args)
+ for(const lane of lanes){
+  const orders=badges.filter(([, , ,a])=>a.lane===lane&&a.done===undefined).sort((a,b)=>a[1]-b[1])
+  let lowerEdge=H*.65
+  for(let i=orders.length-1;i>=0;i--){
+   const [x,y,size,a,elapsed]=orders[i]
+   const upperLimit=H*.16+size*(.52+i*1.19)
+   const center=Math.max(upperLimit,Math.min(y,lowerEdge-size*.67))
+   badge(x,center,size,a,elapsed)
+   lowerEdge=center-size*.52
+  }
+ }
+}
 function draw(){
  const intro=mode==='intro',time=intro?idle:t
  syncUI()
@@ -58,10 +73,11 @@ function draw(){
  parcels.forEach(obj=>obj.visible=false)
  for(const a of guests){
  const elapsed=t-a.born,age=t-a.done,done=a.done!==undefined
- const p=intro?0:Math.min(1,((a.done??t)-a.born)/a.speed)
+ const p=intro?0:approach(a,a.done??t)
  const end=.71,start=Math.max(.4,Math.min(.526,.256+unit*.293))
- const z=intro?zAt(a.lane===1?.658:.699):zAt(start)+(zAt(end)-zAt(start))*p
- const x=intro?(a.lane===1?-1:1)*Math.min(1.74,widthAt(.71)*.195):rail*(a.lane-1.5)/2
+ const z=intro?zAt(a.lane===1?.658:.699):zAt(start)+(zAt(end)-zAt(start))*lanePosition(a,a.done??t)
+ const side=[0,-1,1][a.slot]
+ const x=intro?(a.lane===1?-1:1)*Math.min(1.74,widthAt(.71)*.195):rail*(a.lane-1.5+side*.17)/2
  const person=cast[a.id]
  const scale=(intro?Math.min(compact?.67:.805,widthAt(.72)*.184):unit)*(person.size||1)
  if(!models.has(a.id))models.set(a.id,actor(person))
@@ -75,9 +91,10 @@ function draw(){
  obj.scale.setScalar(scale)
  pose(actor3,time+a.lane*1.2,gait,!!a.ok,phase,waiting*(1-reach),reach)
  const top=v(x,scale*person.height,z).project(camera)
- const size=intro?Math.min(H*.113,W*.18):Math.min(H*.1,W*.148)
+ const size=intro?Math.min(H*.113,W*.18):Math.min(H*.085,W*.146)
  const by=H*(1-top.y)*.5-size*.705+sin(time*3+a.lane)*size*.026
- const center=W*(1+top.x)*.5
+ const track=v(rail*(a.lane-1.5)/2,scale*person.height,z).project(camera)
+ const center=W*(1+(intro?top.x:track.x))*.5
  const colWidth=Math.max(size*1.22,Math.abs(center-W*.5)/Math.abs(a.lane-1.5))
  const anchor=intro?center:W*.5+(a.lane-1.5)*colWidth
  badges.push([anchor,by,size,a,elapsed])
@@ -118,7 +135,8 @@ function draw(){
  }
  pen.closePath();pen.fill()
  }
- for(const args of badges)badge(...args)
+ if(intro)for(const args of badges)badge(...args)
+ else drawOrders(badges)
 
 }
 function frame(now){

@@ -60,6 +60,7 @@ body[data-mode=intro] footer{display:none}
 .urgent{box-shadow:0 0 25px #ff8e27,inset 0 0 10px orange;border-style:dotted}
 #keys{display:flex;gap:min(2vw,20px)}
 #keys button{width:min(21.8vw,22vh);height:clamp(62px,14vh,155px);background:linear-gradient(#fff9eb,#ffe2ba);color:#4f2632;border-radius:clamp(14px,2.7vh,26px);box-shadow:inset 0 3px white,0 5px #be7445,0 8px 18px #13031c99;position:relative;display:grid;justify-items:center;align-content:center;font-size:clamp(13px,2vh,22px);font-weight:900}
+#keys.serving button:not(.down){filter:brightness(.88)}
 #keys img{display:block;height:clamp(40px,9.6vh,110px);max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #50302744)}
 i{position:absolute;top:9%;left:7%;font:inherit;font-size:.84em;border-radius:7px;background:#d9aa7844;padding:.1em .43em}
 .bad{animation:shake .2s}
@@ -1048,11 +1049,11 @@ function pose(a,time,walk,ok,phase=0,wait=0,reach=0){
  })
 }
 
-// A reusable model per lane lets several orders travel at once.
+// Each guest can have a separate delivery in flight.
 const parcels=new Map()
 function handOver(a,x,z,scale,age){
  if(age<0||age>.32)return
- const key=a.lane*4+a.type
+ const key=a.id*4+a.type
  if(!parcels.has(key)){
  const pivot=group(world)
  product(pivot,a.type)
@@ -1070,7 +1071,7 @@ function handOver(a,x,z,scale,age){
 ;
 const keys=$('#keys')
 let mode='intro',t=0,origin,next,score,combo,count,best,totals,record=0
-let guests=[{lane:1,type:0,id:0},{lane:2,type:1,id:1}]
+let guests=[{lane:1,slot:0,type:0,id:0},{lane:2,slot:0,type:1,id:1}]
 let given,lastHit=-1,joke,until=0,mistakes=0
 const wrongProductPenalty=100
 const endTitle='Сеанс начался!'
@@ -1090,33 +1091,54 @@ function nextViewer(){
  return id
 }
 const arrivalsEnd=58
+const accelerationStart=12
 const firstInterval=1.8
-const midShift=30
-const preRushInterval=1.23
-const rushInterval=.8
-const peakRushTime=50
-const finalInterval=.3
+const finalInterval=.18
+const deliveryInterval=.22
+const lanes=[0,1,2,3]
+const laneSlots=[0,1,2]
+const slotSpacing=.22
 
 function rushProgress(time){
- return Math.min(1,(time-midShift)/(peakRushTime-midShift))
+ return Math.min(1,Math.max(0,(time-accelerationStart)/(arrivalsEnd-accelerationStart)))
 }
 
 function arrivalInterval(time){
- if(time<midShift)return firstInterval+(preRushInterval-firstInterval)*(time/midShift)
- return rushInterval+(finalInterval-rushInterval)*rushProgress(time)
+ return firstInterval*(finalInterval/firstInterval)**(rushProgress(time)**1.65)
 }
 
 function walkTime(time){
- if(time<15)return 7
- if(time<midShift)return 5.5
- return 3.5+(2.2-3.5)*rushProgress(time)
+ return 7-6.5*rushProgress(time)**1.1
 }
 
-function spawn(exclude){
- const lane=pick([0,1,2,3].filter(i=>!active().some(a=>a.lane===i)))
- if(lane===undefined)return
- guests.push({lane,type:pick([0,1,2,3].filter(i=>i!==exclude)),id:nextViewer(),born:t,
- speed:walkTime(t)})
+function approach(a,time){
+ return Math.min(1,(time-a.born)/a.speed)
+}
+
+function lanePosition(a,time){
+ return approach(a,time)-a.slot*slotSpacing
+}
+
+function spawn(size,exclude){
+ const vacancies=cast.length-guests.length
+ if(!vacancies)return
+ size=Math.min(size,vacancies)
+ const queue=active()
+ const open=lanes.map(lane=>({
+  lane,slots:laneSlots.filter(slot=>!queue.some(a=>a.lane===lane&&a.slot===slot))
+ }))
+ const mostFree=Math.max(...open.map(({slots})=>slots.length))
+ if(t<=accelerationStart&&mostFree<laneSlots.length)return
+ size=Math.min(size,mostFree)
+ if(!size)return
+ const {lane,slots}=pick(open.filter(({slots})=>slots.length===mostFree))
+ const products=[0,1,2,3].filter(type=>type!==exclude)
+ const speed=walkTime(t)
+ for(const slot of slots.slice(0,size)){
+  const type=pick(products)
+  products.splice(products.indexOf(type),1)
+  guests.push({lane,slot,type,id:nextViewer(),born:t,speed})
+ }
 }
 let audio,on=true,note=0,beat=0
 function resumeAudio(){
@@ -1155,7 +1177,7 @@ $('#sound').onclick=()=>{
 }
 function music(){
  if(!on||audio?.state!=='running'||t<beat)return
- const interval=t<midShift?.23:t<48?.17:.12
+ const interval=.23-.11*rushProgress(t)**1.2
  const melody=[523,659,784,0,880,784,659,0,587,698,880,784,659,0,392,0,440,523,659,880,784,659,587,0,494,587,698,587,523,0,392,0]
  if(melody[note])tone(melody[note],Math.min(.22,interval),0,.016)
  if(note%4===0)tone([131,165,147,196,110,165,196,131][note/4],.42,0,.05,'triangle')
@@ -1189,7 +1211,7 @@ function start(){
  t=score=combo=count=best=note=beat=until=mistakes=0
  $('#score-penalty').classList.remove('show')
  lastHit=-1;next=arrivalInterval(0);totals=[0,0,0,0];guests=[]
- spawn();spawn(guests[0].type)
+ spawn(1);spawn(1,guests[0].type)
  stats();show('play')
  draw()
  origin=performance.now()
@@ -1221,12 +1243,17 @@ function update(){
  const now=(performance.now()-origin)/1000
  if(t<50&&now>=50){joke='Спокойно, там ещё трейлеры!';until=53}
  while(next<arrivalsEnd&&next<=now){
- t=next;expire();spawn()
+ t=next;expire()
+ const size=Math.min(laneSlots.length,1+Math.floor(2.5*rushProgress(t)**1.5+Math.random()))
+ spawn(size)
  next+=arrivalInterval(t)
  }
  t=Math.min(now,60)
  if(t>=60){finish();return}
  expire();music()
+}
+function canServe(){
+ return lastHit<0||t>=lastHit+deliveryInterval
 }
 function toggle(){
  if(mode==='play'){
@@ -1253,9 +1280,10 @@ function serve(i){
  if(mode!=='play')return
  if(on&&audio?.state!=='running')resumeAudio()
  update()
- if(mode!=='play'||!active().length)return
- const progress=a=>Math.min(1,(t-a.born)/a.speed)
- const a=active().filter(a=>a.type===i).sort((a,b)=>progress(b)-progress(a)||a.lane-b.lane)[0]
+ if(mode!=='play')return
+ const queue=active()
+ if(!queue.length||!canServe())return
+ const a=queue.filter(a=>a.type===i).sort((a,b)=>lanePosition(b,t)-lanePosition(a,t)||a.lane-b.lane)[0]
  const btn=buttons[i]
  btn.className='';void btn.offsetWidth
  btn.className=a?'down':'bad'
@@ -1549,6 +1577,7 @@ function syncUI(){
  const left=Math.ceil(300-5*t),label='0'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
  if(label!==lastTime){clock.querySelector('b').textContent=label;lastTime=label}
  clock.classList.toggle('urgent',t>=50)
+ keys.classList.toggle('serving',mode==='play'&&!canServe())
  const toast=$('#toast')
  toast.hidden=mode!=='play'||t>=until
  if(!toast.hidden&&toast.textContent!==joke)toast.textContent=joke
@@ -1593,6 +1622,20 @@ function badge(x,y,size,a,elapsed){
  }}
  ctx.restore()
 }
+function drawOrders(badges){
+ for(const args of badges)if(args[3].done!==undefined)badge(...args)
+ for(const lane of lanes){
+  const orders=badges.filter(([, , ,a])=>a.lane===lane&&a.done===undefined).sort((a,b)=>a[1]-b[1])
+  let lowerEdge=H*.65
+  for(let i=orders.length-1;i>=0;i--){
+   const [x,y,size,a,elapsed]=orders[i]
+   const upperLimit=H*.16+size*(.52+i*1.19)
+   const center=Math.max(upperLimit,Math.min(y,lowerEdge-size*.67))
+   badge(x,center,size,a,elapsed)
+   lowerEdge=center-size*.52
+  }
+ }
+}
 function draw(){
  const intro=mode==='intro',time=intro?idle:t
  syncUI()
@@ -1602,10 +1645,11 @@ function draw(){
  parcels.forEach(obj=>obj.visible=false)
  for(const a of guests){
  const elapsed=t-a.born,age=t-a.done,done=a.done!==undefined
- const p=intro?0:Math.min(1,((a.done??t)-a.born)/a.speed)
+ const p=intro?0:approach(a,a.done??t)
  const end=.71,start=Math.max(.4,Math.min(.526,.256+unit*.293))
- const z=intro?zAt(a.lane===1?.658:.699):zAt(start)+(zAt(end)-zAt(start))*p
- const x=intro?(a.lane===1?-1:1)*Math.min(1.74,widthAt(.71)*.195):rail*(a.lane-1.5)/2
+ const z=intro?zAt(a.lane===1?.658:.699):zAt(start)+(zAt(end)-zAt(start))*lanePosition(a,a.done??t)
+ const side=[0,-1,1][a.slot]
+ const x=intro?(a.lane===1?-1:1)*Math.min(1.74,widthAt(.71)*.195):rail*(a.lane-1.5+side*.17)/2
  const person=cast[a.id]
  const scale=(intro?Math.min(compact?.67:.805,widthAt(.72)*.184):unit)*(person.size||1)
  if(!models.has(a.id))models.set(a.id,actor(person))
@@ -1619,9 +1663,10 @@ function draw(){
  obj.scale.setScalar(scale)
  pose(actor3,time+a.lane*1.2,gait,!!a.ok,phase,waiting*(1-reach),reach)
  const top=v(x,scale*person.height,z).project(camera)
- const size=intro?Math.min(H*.113,W*.18):Math.min(H*.1,W*.148)
+ const size=intro?Math.min(H*.113,W*.18):Math.min(H*.085,W*.146)
  const by=H*(1-top.y)*.5-size*.705+sin(time*3+a.lane)*size*.026
- const center=W*(1+top.x)*.5
+ const track=v(rail*(a.lane-1.5)/2,scale*person.height,z).project(camera)
+ const center=W*(1+(intro?top.x:track.x))*.5
  const colWidth=Math.max(size*1.22,Math.abs(center-W*.5)/Math.abs(a.lane-1.5))
  const anchor=intro?center:W*.5+(a.lane-1.5)*colWidth
  badges.push([anchor,by,size,a,elapsed])
@@ -1662,7 +1707,8 @@ function draw(){
  }
  pen.closePath();pen.fill()
  }
- for(const args of badges)badge(...args)
+ if(intro)for(const args of badges)badge(...args)
+ else drawOrders(badges)
 
 }
 function frame(now){

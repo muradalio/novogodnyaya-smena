@@ -390,11 +390,11 @@ function pose(a,time,walk,ok,phase=0,wait=0,reach=0){
  })
 }
 
-// A reusable model per lane lets several orders travel at once.
+// Each guest can have a separate delivery in flight.
 const parcels=new Map()
 function handOver(a,x,z,scale,age){
  if(age<0||age>.32)return
- const key=a.lane*4+a.type
+ const key=a.id*4+a.type
  if(!parcels.has(key)){
  const pivot=group(world)
  product(pivot,a.type)

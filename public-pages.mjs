@@ -67,9 +67,9 @@ function page({ title, description, body, pageClass = '' }) {
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(description)}">
-<meta property="og:image" content="${publicOrigin}/lobby.webp?v=tree-ornaments">
+<meta property="og:image" content="${publicOrigin}/lobby.webp?v=rush">
 <style>${styles}</style></head>
-<body class="${pageClass}"><main><div class="hero"><div class="hero-brand"><img src="/kinoplan-logo.svg?v=kinoplan-blue" alt="Киноплан" width="140" height="18"></div><picture><source media="(max-width:600px)" srcset="/lobby-mobile.webp?v=tree-ornaments"><img src="/lobby.webp?v=tree-ornaments" alt=""></picture></div>
+<body class="${pageClass}"><main><div class="hero"><div class="hero-brand"><img src="/kinoplan-logo.svg?v=kinoplan-blue" alt="Киноплан" width="140" height="18"></div><picture><source media="(max-width:600px)" srcset="/lobby-mobile.webp?v=rush"><img src="/lobby.webp?v=rush" alt=""></picture></div>
 <section class="content">${body}</section></main></body></html>`
 }
 
