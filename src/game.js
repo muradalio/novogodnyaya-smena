@@ -2,7 +2,8 @@ const keys=$('#keys')
 let mode='intro',t=0,origin,next,score,combo,count,best,totals,record=0
 let guests=[{lane:1,type:0,id:0},{lane:2,type:1,id:1}]
 let given,lastHit=-1,joke,until=0,mistakes=0
-const wrongProductPenalty=100
+const orderPoints=500
+const wrongProductPenalty=200
 const endTitle='Сеанс начался!'
 const scorePlural=new Intl.PluralRules('ru-RU')
 const scoreUnits={one:'очко',few:'очка',many:'очков',other:'очков'}
@@ -148,7 +149,7 @@ function show(state){
  $('#again').textContent=end?'Ещё смену':'Продолжить'
  $('#share').hidden=true
  $('h1').textContent=end?endTitle:'Пауза'
- $('#result').innerHTML=end?'':'<p>Выберите товар внизу, чтобы отдать зрителю.<br>Первым заказ получит тот, кто ближе к стойке.</p><br>До 300 за скорость · 80 на последней трети пути · 30 при ожидании<br>−100 за ошибку<br>5 подряд — ×1,5 · 10 — ×2 · 20 — ×3'
+ $('#result').innerHTML=end?'':`<p>Выберите товар внизу, чтобы отдать зрителю.<br>Первым заказ получит тот, кто ближе к стойке.</p><br>${orderPoints} за заказ + от 60 до 600 за скорость<br>Серия умножает бонус за скорость<br>5 подряд — ×1,5 · 10 — ×2 · 20 — ×3<br>−${wrongProductPenalty} за ошибку`
  syncUI()
 }
 function start(){
@@ -243,6 +244,7 @@ function serve(i){
   mistakes++
   score-=wrongProductPenalty
   const badge=$('#score-penalty')
+  badge.textContent='−'+wrongProductPenalty
   badge.classList.remove('show')
   void badge.offsetWidth
   badge.classList.add('show')
@@ -254,7 +256,7 @@ function serve(i){
  a.done=lastHit=t;a.ok=true;given=i
  const [base,rating]=reaction(t-a.born,a.speed)
  a.rating=rating
- a.points=base*multiplier(combo)
+ a.points=orderPoints+2*base*multiplier(combo)
  score+=a.points
  tone(1047,.1);tone(1568,.17,.055)
  if(multiplier(combo)>multiplier(combo-1)){tone(1760,.15,.11);tone(2093,.28,.18)}

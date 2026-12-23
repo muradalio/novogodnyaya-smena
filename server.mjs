@@ -10,7 +10,8 @@ const dataFile = resolve(process.env.RESULTS_FILE || resolve(root, 'data/results
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 const records = new Map()
 const players = new Map()
-const wrongProductPenalty = 100
+const hiddenResultIds = readHiddenResultIds()
+const wrongProductPenalty = 200
 // Upper bound from the arrival schedule and the largest group at each wave.
 const maxOrdersPerShift = 226
 const page = readFileSync(resolve(root, 'index.html'))
@@ -27,6 +28,23 @@ for (const line of readFileSync(dataFile, 'utf8').split('\n')) {
   if (!line.trim()) continue
   const record = JSON.parse(line)
   remember(record)
+}
+
+function readHiddenResultIds() {
+  try {
+    const ids = JSON.parse(readFileSync(dataFile + '.leaderboard-hidden.json', 'utf8'))
+    if (!Array.isArray(ids) || !ids.every(validId)) {
+      throw new Error('Expected an array of result IDs in the leaderboard exclusion file')
+    }
+    return new Set(ids)
+  } catch (error) {
+    if (error.code === 'ENOENT') return new Set()
+    throw error
+  }
+}
+
+function publicRanking() {
+  return rankedResults([...records.values()].filter(record => !hiddenResultIds.has(record.id)))
 }
 
 function remember(record) {
@@ -82,8 +100,7 @@ async function save(req, res) {
   const mistakes = data?.mistakes ?? 0
   if (!data || !validId(data.id) || !integer(data.count, 0, maxOrdersPerShift) ||
       !integer(data.best, data.count ? 1 : 0, data.count) || !integer(mistakes, 0, 36000) ||
-      !Number.isInteger(data.score) || data.score % 5 ||
-      !integer(data.score + wrongProductPenalty * mistakes, 30 * data.count, 900 * data.count)) {
+      !Number.isInteger(data.score)) {
     return json(res, 400, { error: 'invalid_result' })
   }
 
@@ -102,6 +119,12 @@ async function save(req, res) {
     return json(res, 200, { path: base + 'result/' + id, player: players.get(deviceId) ?? null })
   }
 
+  // Apply current scoring only to new IDs so older cards can still be retried.
+  const earned = score + wrongProductPenalty * mistakes
+  if (earned % 10 || !integer(earned, 560 * count, 2300 * count)) {
+    return json(res, 400, { error: 'invalid_result' })
+  }
+
   const player = players.get(deviceId)
   const name = player?.name ?? requestedName
   if (!name) return json(res, 400, { error: 'name_required' })
@@ -118,7 +141,7 @@ async function save(req, res) {
 
   const record = {
     id, score, count, best, mistakes, deviceId, name,
-    version: 3, savedAt: new Date().toISOString()
+    version: 4, savedAt: new Date().toISOString()
   }
   appendFileSync(dataFile, JSON.stringify(record) + '\n', { encoding: 'utf8', mode: 0o600, flush: true })
   remember(record)
@@ -141,11 +164,11 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
       if (path === base + 'leaderboard/me') {
         const deviceId = req.headers['x-player-id']
         const record = validId(deviceId) && players.has(deviceId)
-          ? rankedResults(records.values()).find(item => item.deviceId === deviceId)
+          ? publicRanking().find(item => item.deviceId === deviceId)
           : undefined
         return json(res, 200, record ? { resultId: record.id, name: record.name } : { resultId: null })
       }
-      if (path === base + 'leaderboard') return send(res, 200, 'text/html; charset=utf-8', leaderboard(rankedResults(records.values())))
+      if (path === base + 'leaderboard') return send(res, 200, 'text/html; charset=utf-8', leaderboard(publicRanking()))
       if (path.startsWith(base + 'result/')) {
         const [id, resource, ...extra] = path.slice((base + 'result/').length).split('/')
         const record = extra.length ? undefined : records.get(id)
